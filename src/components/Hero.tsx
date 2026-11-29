@@ -16,7 +16,6 @@ import { CONTACT } from "../lib/constants";
 const PHOTOS = [
   "/images/avatar.jpeg",
   "/images/avatar-2.png",
-  "/images/mis padres.png",
   "/images/grandest grands.png",
   "/images/kitoonie baboonie!.png",
   "/images/maine with besties.png",
