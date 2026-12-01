@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FabFeature from "./FabFeature";
+import NowPlayingFeature from "./NowPlayingFeature";
 import { ExternalLink } from "./shared/ExternalLink";
 import { Section } from "./shared/Section";
 import { SectionTitle } from "./shared/SectionTitle";
@@ -7,23 +8,6 @@ import { TechTag } from "./shared/TechTag";
 
 export default function FeaturedProjects() {
   const projects = [
-    {
-      title: "Now Playing",
-      description:
-        "A real-time dashboard of current activity from my self-hosted Plex and Jellyfin servers. Sessions stream in over WebSockets and are pushed to every viewer with server-sent events, showing the music, movies, and shows I'm watching or listening to. Integrates with Spotify for tracks.",
-      liveUrl: "https://now-playing.calebvanlue.com",
-      githubUrl: "https://github.com/caleb-vanlue/now-playing",
-      tags: [
-        "Next.js",
-        "Tailwind CSS",
-        "Spotify Web API",
-        "Plex Media Server",
-        "Jellyfin",
-        "WebSockets",
-        "SSE",
-        "Railway",
-      ],
-    },
     {
       title: "Discogs Collection API",
       description: (
@@ -51,6 +35,7 @@ export default function FeaturedProjects() {
       <SectionTitle>Featured Projects</SectionTitle>
       <div className="grid md:grid-cols-2 gap-6">
         <FabFeature />
+        <NowPlayingFeature />
         {projects.map((project) => (
           <div
             key={project.title}
