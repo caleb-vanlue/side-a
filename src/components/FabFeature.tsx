@@ -18,6 +18,7 @@ const FAB = {
 } as const;
 
 const FAB_URL = "https://fabmap.app";
+const FAB_ABOUT_URL = "https://fiftythirds.com/fab";
 
 const TAGS = [
   "Next.js",
@@ -90,19 +91,34 @@ export default function FabFeature() {
             under my studio, Fifty Thirds, starting in Fort Wayne.
           </p>
 
-          <a
-            href={FAB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mb-5 inline-block rounded-full px-5 py-2 text-sm font-semibold transition-transform duration-150 hover:-translate-y-px active:translate-y-[3px]"
-            style={{
-              background: FAB.lemon,
-              color: FAB.text,
-              boxShadow: `0 4px 0 ${FAB.lemonDeep}`,
-            }}
-          >
-            Hear when Fab opens
-          </a>
+          <div className="mb-5 flex flex-wrap gap-3">
+            <a
+              href={FAB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full px-5 py-2 text-sm font-semibold transition-transform duration-150 hover:-translate-y-px active:translate-y-[3px]"
+              style={{
+                background: FAB.lemon,
+                color: FAB.text,
+                boxShadow: `0 4px 0 ${FAB.lemonDeep}`,
+              }}
+            >
+              Hear when Fab opens
+            </a>
+            <a
+              href={FAB_ABOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full px-5 py-2 text-sm font-semibold transition-transform duration-150 hover:-translate-y-px active:translate-y-[3px]"
+              style={{
+                background: FAB.surface,
+                color: FAB.text,
+                boxShadow: `inset 0 0 0 1.5px ${FAB.outline}, 0 4px 0 ${FAB.edge}`,
+              }}
+            >
+              More about Fab
+            </a>
+          </div>
 
           <div className="flex flex-wrap gap-2">
             {TAGS.map((tag) => (
