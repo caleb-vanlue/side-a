@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IconType } from "react-icons";
+import { SiJellyfin } from "react-icons/si";
 import { FeedStatus, useNowPlayingFeed } from "../hooks/useNowPlayingFeed";
 import {
   EmbedKind,
@@ -139,15 +141,29 @@ function Artwork({
   );
 }
 
-function SourceBadge({ source }: { source: EmbedSource }) {
-  const color = SOURCE_COLORS[source];
+// Plex's chevron on its own; react-icons' SiPlex is the full wordmark, which
+// is unreadable at row size
+const PlexMark: IconType = (props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M5 2h6.5l7.5 10-7.5 10H5l7.5-10z" />
+  </svg>
+);
+
+const SOURCE_ICONS: Record<EmbedSource, { Icon: IconType; label: string }> = {
+  plex: { Icon: PlexMark, label: "Plex" },
+  jellyfin: { Icon: SiJellyfin, label: "Jellyfin" },
+};
+
+function SourceIcon({ source }: { source: EmbedSource }) {
+  const { Icon, label } = SOURCE_ICONS[source];
   return (
-    <span
-      className="shrink-0 rounded-full px-2 py-0.5 text-[11px] leading-none"
-      style={{ color, boxShadow: `inset 0 0 0 1px ${color}66` }}
-    >
-      {source}
-    </span>
+    <Icon
+      className="h-3.5 w-3.5 shrink-0"
+      style={{ color: SOURCE_COLORS[source] }}
+      role="img"
+      aria-label={`On ${label}`}
+      title={label}
+    />
   );
 }
 
@@ -175,7 +191,7 @@ function SessionRow({
           <p className="min-w-0 flex-1 truncate font-semibold">
             {session.title}
           </p>
-          <SourceBadge source={session.source} />
+          <SourceIcon source={session.source} />
         </div>
         <p className="truncate text-sm" style={{ color: NP.muted }}>
           {session.subtitle}
