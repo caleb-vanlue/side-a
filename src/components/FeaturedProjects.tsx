@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FabFeature from "./FabFeature";
 import { ExternalLink } from "./shared/ExternalLink";
 import { Section } from "./shared/Section";
 import { SectionTitle } from "./shared/SectionTitle";
@@ -49,6 +50,7 @@ export default function FeaturedProjects() {
     <Section>
       <SectionTitle>Featured Projects</SectionTitle>
       <div className="grid md:grid-cols-2 gap-6">
+        <FabFeature />
         {projects.map((project) => (
           <div
             key={project.title}
