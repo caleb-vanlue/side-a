@@ -6,6 +6,8 @@ export const TECH_COLORS = {
   SwiftUI: "bg-orange-100 text-orange-700",
   "Jetpack Compose": "bg-lime-100 text-lime-700",
   Expo: "bg-zinc-100 text-zinc-700",
+  "React Native": "bg-sky-100 text-sky-700",
+  MapLibre: "bg-indigo-100 text-indigo-700",
 
   // Styling
   "Tailwind CSS": "bg-teal-100 text-teal-700",
@@ -23,6 +25,7 @@ export const TECH_COLORS = {
 
   // Databases
   PostgreSQL: "bg-sky-100 text-sky-700",
+  PostGIS: "bg-cyan-100 text-cyan-700",
   Supabase: "bg-emerald-100 text-emerald-700",
   MongoDB: "bg-green-100 text-green-700",
 
@@ -46,6 +49,9 @@ export const TECH_COLORS = {
   WordPress: "bg-blue-100 text-blue-700",
   "Apache Kafka": "bg-orange-100 text-orange-700",
   TypeORM: "bg-green-100 text-green-700",
+  "Drizzle ORM": "bg-lime-100 text-lime-700",
+  Playwright: "bg-emerald-100 text-emerald-700",
+  Vitest: "bg-yellow-100 text-yellow-700",
   "Plex Media Server": "bg-purple-100 text-purple-700",
   Jellyfin: "bg-fuchsia-100 text-fuchsia-700",
   "Nginx Proxy Manager": "bg-green-100 text-green-700",
@@ -64,6 +70,8 @@ export const TECH_URLS = {
   SwiftUI: "https://developer.apple.com/xcode/swiftui/",
   "Jetpack Compose": "https://developer.android.com/jetpack/compose",
   Expo: "https://expo.dev",
+  "React Native": "https://reactnative.dev",
+  MapLibre: "https://maplibre.org",
 
   // Styling
   "Tailwind CSS": "https://tailwindcss.com",
@@ -81,6 +89,7 @@ export const TECH_URLS = {
 
   // Databases
   PostgreSQL: "https://www.postgresql.org",
+  PostGIS: "https://postgis.net",
   Supabase: "https://supabase.com",
   MongoDB: "https://www.mongodb.com",
 
@@ -104,6 +113,9 @@ export const TECH_URLS = {
   WordPress: "https://wordpress.org",
   "Apache Kafka": "https://kafka.apache.org",
   TypeORM: "https://typeorm.io",
+  "Drizzle ORM": "https://orm.drizzle.team",
+  Playwright: "https://playwright.dev",
+  Vitest: "https://vitest.dev",
   "Plex Media Server": "https://www.plex.tv",
   Jellyfin: "https://jellyfin.org",
   "Nginx Proxy Manager": "https://nginxproxymanager.com",
