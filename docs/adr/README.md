@@ -1,0 +1,36 @@
+# Decision records
+
+Every decision about Side A that matters is written down here, one file per decision, numbered in the order it was made.
+
+## How they work
+
+- **Proposed, then decided.** A record lists each question with a recommendation. It's accepted when I decide, on its issue or by merging it.
+- **Before the code.** A change that needs a decision gets its record first, and the code follows what it says.
+- **History stays as written.** A decided record isn't rewritten. When a later one changes it, the earlier one gains a "Later changes" line under its status, and small rulings are added at the end as dated amendments.
+
+**Status:** *Accepted* means decided and in force. *Amended* means accepted, with parts changed later; its "Later changes" line says where. *Withdrawn* means taken back, and kept as history.
+
+## Format
+
+```markdown
+# ADR-NNNN: The decision, in a few words
+
+- Status: **Accepted** (YYYY-MM-DD)
+- Issue: #N
+
+## Context
+What made this worth deciding, in a paragraph.
+
+## Decision
+What was decided, as a numbered list.
+
+## Consequences
+What it changes, what it costs, and what it rules out.
+```
+
+## Records
+
+| ADR | Title | Status | Summary |
+|---|---|---|---|
+| [0001](0001-the-design-pass.md) | The design pass: Side A, in the family | Accepted | Day first with a night mode, Fab's feel and Fifty Thirds' manners around the record player; two voices (Archivo and my handwriting); navy as the one accent; the record, the arm and the label kept as they are. |
+| [0002](0002-how-changes-are-proven.md) | How changes are proven | Accepted | No unit test suite; every change is built, linted and seen in Chrome and Safari, at phone and laptop widths, by night and by day, before it's merged. |

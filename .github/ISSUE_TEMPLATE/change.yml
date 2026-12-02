@@ -1,0 +1,29 @@
+name: A change
+description: Something to add or change on the site
+title: "type(scope): "
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: What it's for
+      description: What a visitor gets from it, or what's wrong today. One idea.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: The change
+      description: What changes, as specifically as you can say it now. A task inside a bigger change is a checkbox here.
+    validations:
+      required: true
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions it needs
+      description: Anything to decide before code, with a recommendation for each. Decided ones become a record in docs/adr/.
+  - type: checkboxes
+    id: design
+    attributes:
+      label: Design
+      options:
+        - label: It changes how the site looks or sounds, so it's drawn or written first, and docs/design.md changes with it

@@ -1,0 +1,36 @@
+name: A bug
+description: Something on the site that doesn't work the way it should
+title: "fix(scope): "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The page, and the steps from opening it.
+      placeholder: |
+        1. Open /portfolio
+        2. Press play on Home first, then open Portfolio
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Browser, device and width, and night or day.
+      placeholder: Safari on iPhone 15, night
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A screenshot, a console error, or how often it happens.
