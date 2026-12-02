@@ -178,7 +178,7 @@ export default function Experience() {
           return (
             <li
               key={track.number}
-              className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-start gap-x-3 gap-y-1 border-t border-line py-6 sm:grid-cols-[56px_minmax(0,1fr)_220px_44px] sm:gap-x-4"
+              className="grid grid-cols-[32px_minmax(0,1fr)_44px] items-start gap-x-3 gap-y-1 border-t border-line py-6 sm:grid-cols-[56px_minmax(0,1fr)_220px_44px] sm:gap-x-4"
             >
               <span className="pt-1 text-sm font-extrabold tracking-[0.06em] text-accent">
                 {track.number}
@@ -203,23 +203,6 @@ export default function Experience() {
                   {track.dates}
                   {track.length && `, ${track.length}`}
                 </p>
-
-                {isOpen && (
-                  <div id={panelId}>
-                    <ul className="mt-3 flex max-w-[680px] list-disc flex-col gap-2 pl-[18px] leading-relaxed marker:text-accent">
-                      {track.notes.map((note, i) => (
-                        <li key={i}>{note}</li>
-                      ))}
-                    </ul>
-                    {track.technologies && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {track.technologies.map((tech) => (
-                          <TechTag key={tech} technology={tech} />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
 
               <div className="hidden flex-col items-end gap-1 pt-0.5 sm:flex">
@@ -252,6 +235,24 @@ export default function Experience() {
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
+
+              {/* Its own row: on a phone it runs under the chevron too, instead of a narrow column */}
+              {isOpen && (
+                <div id={panelId} className="col-start-2 col-end-[-1] sm:col-end-3">
+                  <ul className="mt-3.5 flex max-w-[680px] list-disc flex-col gap-2 pl-[18px] leading-relaxed marker:text-accent">
+                    {track.notes.map((note, i) => (
+                      <li key={i}>{note}</li>
+                    ))}
+                  </ul>
+                  {track.technologies && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {track.technologies.map((tech) => (
+                        <TechTag key={tech} technology={tech} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </li>
           );
         })}

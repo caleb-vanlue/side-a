@@ -54,6 +54,48 @@ function formatLabel(release: Release): string | null {
   return isVinyl ? null : format.name;
 }
 
+/** The rating as five small stars, the unearned ones faint */
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="flex gap-0.5" role="img" aria-label={`Rated ${rating} of 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg
+          key={i}
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className={i < rating ? "text-accent" : "text-ink/20"}
+          fill="currentColor"
+        >
+          <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The pressing's color as a tiny record: the swatch with a label and a spindle hole.
+ * A color with no swatch (splatter, marble) gets an outline, so it never claims black.
+ */
+function Disc({ color }: { color: string | null }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-[3px] h-3 w-3 shrink-0 rounded-full"
+      style={
+        color
+          ? {
+              background: `radial-gradient(circle, var(--sa-surface) 0 14%, ${color} 16% 100%)`,
+              boxShadow: "inset 0 0 0 1px rgba(127,127,127,0.6)",
+            }
+          : { boxShadow: "inset 0 0 0 1.5px var(--sa-muted)" }
+      }
+    />
+  );
+}
+
 const pageButton =
   "sa-icon-btn h-10 w-10 disabled:opacity-40";
 
@@ -102,6 +144,7 @@ export default function ReleaseGrid({
           const vinylColor = getVinylColor(info.formats);
           const swatch = vinylColor ? swatchFor(vinylColor) : null;
           const lps = formatLabel(release);
+          const pressing = [vinylColor, lps].filter(Boolean).join(", ");
           const artists = formatArtists(info.artists);
           const note =
             typeof release.notes === "string"
@@ -130,7 +173,8 @@ export default function ReleaseGrid({
                 </div>
 
                 <div className="flex flex-1 flex-col gap-2 px-4 pb-5 pt-4 sm:px-[18px]">
-                  <div className="flex flex-col gap-0.5">
+                  {/* Room for a two-line title, so the stars sit at the same height across a row */}
+                  <div className="flex min-h-[66px] flex-col gap-0.5 sm:min-h-[69px]">
                     <h3 className="line-clamp-2 text-base font-bold leading-snug sm:text-[17px]">
                       {info.title}
                     </h3>
@@ -140,35 +184,21 @@ export default function ReleaseGrid({
                     </p>
                   </div>
 
-                  {(vinylColor || lps || (showRating && release.rating > 0)) && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {(vinylColor || lps) && (
-                        <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-line px-2.5 text-xs font-semibold">
-                          {swatch && (
-                            <i
-                              aria-hidden="true"
-                              className="h-2 w-2 rounded-full shadow-[inset_0_0_0_1px_rgba(127,127,127,0.4)]"
-                              style={{ background: swatch }}
-                            />
-                          )}
-                          {[vinylColor, lps].filter(Boolean).join(", ")}
-                        </span>
-                      )}
-                      {showRating && release.rating > 0 && (
-                        <span
-                          className="text-[13px] tracking-[2px] text-accent"
-                          role="img"
-                          aria-label={`Rated ${release.rating} of 5`}
-                        >
-                          {"★".repeat(release.rating)}
-                          {"☆".repeat(Math.max(0, 5 - release.rating))}
-                        </span>
-                      )}
-                    </div>
+                  {showRating && release.rating > 0 && <Stars rating={release.rating} />}
+
+                  {pressing && (
+                    <p
+                      className="flex items-start gap-2 text-[13px] font-medium leading-snug text-muted"
+                      title={pressing}
+                    >
+                      {/* No color named means a standard black pressing */}
+                      <Disc color={vinylColor ? swatch : "#1b1c1f"} />
+                      <span className="line-clamp-2 min-w-0">{pressing}</span>
+                    </p>
                   )}
 
                   {note && (
-                    <p className="sa-hand mt-1 text-[19px] leading-snug text-accent">{note}</p>
+                    <p className="sa-hand mt-1 text-base leading-snug text-accent sm:text-[17px]">{note}</p>
                   )}
                 </div>
               </a>
