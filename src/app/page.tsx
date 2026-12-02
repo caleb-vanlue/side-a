@@ -39,8 +39,9 @@ export default function HomePage() {
         <ProjectCard isVisible={isPlaying} trackIndex={currentTrackIndex} />
       </div>
 
+      {/* A phone on its side has no room above the record for the card, so the record moves beside it */}
       <div
-        className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 ${
+        className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 [@media(orientation:landscape)_and_(max-height:500px)]:pl-[300px] ${
           isDesktop ? "pt-24" : "pt-16"
         }`}
       >

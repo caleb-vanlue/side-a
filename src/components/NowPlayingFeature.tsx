@@ -374,11 +374,12 @@ export default function NowPlayingFeature() {
       <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div>
           {/* The dashboard's header */}
-          <h3 className="flex items-center">
-            <span className="text-4xl font-bold whitespace-nowrap">
+          {/* Smaller on a phone so the emoji fit beside the name; they wrap as a set if not */}
+          <h3 className="flex flex-wrap items-center gap-x-2">
+            <span className="text-3xl font-bold whitespace-nowrap sm:text-4xl">
               Now Playing
             </span>
-            <span className="ml-2 text-2xl" aria-hidden="true">
+            <span className="text-xl whitespace-nowrap sm:text-2xl" aria-hidden="true">
               🎶 🎬 📺
             </span>
           </h3>

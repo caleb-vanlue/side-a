@@ -143,11 +143,11 @@ export default function ReleaseGrid({
                   {(vinylColor || lps || (showRating && release.rating > 0)) && (
                     <div className="flex flex-wrap items-center gap-1.5">
                       {(vinylColor || lps) && (
-                        <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-line px-2.5 text-xs font-semibold">
+                        <span className="inline-flex min-h-6 items-center gap-1.5 rounded-xl bg-line px-2.5 py-1 text-xs font-semibold leading-tight">
                           {swatch && (
                             <i
                               aria-hidden="true"
-                              className="h-2 w-2 rounded-full shadow-[inset_0_0_0_1px_rgba(127,127,127,0.4)]"
+                              className="h-2 w-2 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(127,127,127,0.4)]"
                               style={{ background: swatch }}
                             />
                           )}
