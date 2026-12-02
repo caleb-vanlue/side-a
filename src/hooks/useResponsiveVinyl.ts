@@ -17,11 +17,13 @@ export const useResponsiveVinyl = () => {
 
   const getVinylSizing = () => {
     if (isMobile) {
+      // Sized to fit the screen's width: the arm's box is mostly empty on its left,
+      // so it overlaps the record a little instead of pushing it off the edge.
       return {
-        record: "w-[85vmin] h-[85vmin]",
-        toneArm: "w-[25vmin] h-[85vmin]",
-        gap: "gap-2",
-        offset: "relative -left-8",
+        record: "w-[77vw] h-[77vw]",
+        toneArm: "w-[23vw] h-[77vw] -ml-[5vw]",
+        gap: "gap-0",
+        offset: "",
       };
     } else if (isTablet) {
       return {

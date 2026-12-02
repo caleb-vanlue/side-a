@@ -30,6 +30,38 @@ import {
   type PlayerMode,
 } from "../lib/recordPlayerMachine";
 import useTrackPlayback from "../hooks/useTrackPlayback";
+import useTheme from "../hooks/useTheme";
+
+// Each theme's ground (globals.css, --sa-ground), where the gradient rests and starts from
+const IDLE_GROUND = {
+  day: ["#F7F2E4", "#F7F2E4"],
+  night: ["#0F1A2E", "#0F1A2E"],
+};
+
+// The gradient behind the site while a record plays. Day keeps the original pastels;
+// night moves through the record label's blues.
+const PLAYING_GRADIENTS = {
+  day: [
+    ["#E0F2F1", "#B2DFDB"],
+    ["#B2DFDB", "#BBDEFB"],
+    ["#BBDEFB", "#D1C4E9"],
+    ["#D1C4E9", "#F8BBD0"],
+    ["#F8BBD0", "#FFECB3"],
+    ["#FFECB3", "#C8E6C9"],
+    ["#C8E6C9", "#E0F2F1"],
+  ],
+  // The label's blues: navy, indigo, violet, plum, deep sea and teal. Cream text keeps
+  // at least 8.5:1 over the brightest of them.
+  night: [
+    ["#1D3461", "#0F1A2E"],
+    ["#28306B", "#111C35"],
+    ["#382B62", "#161936"],
+    ["#3D2756", "#171833"],
+    ["#1A3E5C", "#0F1A2E"],
+    ["#174652", "#0F1C2B"],
+    ["#1D3461", "#0F1A2E"],
+  ],
+};
 
 // Overdamped, so the arm glides into place without bouncing
 const ARM_SPRING = {
@@ -146,6 +178,7 @@ export function RecordPlayerProvider({
   }, [armRotation]);
   const endArmDrag = useCallback(() => dispatch({ type: "DRAG_END" }), []);
 
+  const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const granimRef = useRef<Granim | null>(null);
 
@@ -157,24 +190,25 @@ export function RecordPlayerProvider({
       direction: "radial",
       isPausedWhenNotInView: false,
       states: {
+        // Idle: still, in the page's own ground, so pressing play fades from the page
+        // into the playing colors. Day is the default theme, so it's Granim's first state.
         "default-state": {
-          gradients: [
-            ["#FFFFFF", "#FFFFFF"],
-            ["#FFFFFF", "#FFFFFF"],
-          ],
+          gradients: [IDLE_GROUND.day, IDLE_GROUND.day],
           transitionSpeed: 500,
           loop: false,
         },
-        "playing-state": {
-          gradients: [
-            ["#E0F2F1", "#B2DFDB"],
-            ["#B2DFDB", "#BBDEFB"],
-            ["#BBDEFB", "#D1C4E9"],
-            ["#D1C4E9", "#F8BBD0"],
-            ["#F8BBD0", "#FFECB3"],
-            ["#FFECB3", "#C8E6C9"],
-            ["#C8E6C9", "#E0F2F1"],
-          ],
+        "idle-night": {
+          gradients: [IDLE_GROUND.night, IDLE_GROUND.night],
+          transitionSpeed: 500,
+          loop: false,
+        },
+        "playing-day": {
+          gradients: PLAYING_GRADIENTS.day,
+          transitionSpeed: 5000,
+          loop: true,
+        },
+        "playing-night": {
+          gradients: PLAYING_GRADIENTS.night,
           transitionSpeed: 5000,
           loop: true,
         },
@@ -188,9 +222,9 @@ export function RecordPlayerProvider({
 
   useEffect(() => {
     granimRef.current?.changeState(
-      isPlaying ? "playing-state" : "default-state"
+      isPlaying ? `playing-${theme}` : theme === "night" ? "idle-night" : "default-state"
     );
-  }, [isPlaying]);
+  }, [isPlaying, theme]);
 
   const value = useMemo<RecordPlayerContextType>(
     () => ({
@@ -224,10 +258,12 @@ export function RecordPlayerProvider({
 
   return (
     <RecordPlayerContext.Provider value={value}>
+      {/* The playing gradient, behind every page while a record plays */}
       <canvas
         ref={canvasRef}
-        className="fixed inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: -10 }}
+        aria-hidden="true"
+        className="fixed inset-0 w-full h-full pointer-events-none transition-opacity duration-500 ease-in-out"
+        style={{ zIndex: -10, opacity: isPlaying ? 1 : 0 }}
       />
       {children}
     </RecordPlayerContext.Provider>

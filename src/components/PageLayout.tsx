@@ -1,34 +1,22 @@
-"use client";
-
-import useMediaQuery from "../hooks/useMediaQuery";
 import Navigation from "./Navigation";
 
 interface PageLayoutProps {
   children: React.ReactNode;
   className?: string;
   containerClassName?: string;
-  withoutPadding?: boolean;
 }
 
+/** Every page but Home: the header, then a 1120 px column with Fab's gutters. */
 export default function PageLayout({
   children,
   className = "",
   containerClassName = "",
-  withoutPadding = false,
 }: PageLayoutProps) {
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-
   return (
     <main className={`min-h-screen ${className}`}>
       <Navigation />
-
       <div
-        className={`
-          container mx-auto 
-          ${withoutPadding ? "" : "px-4"} 
-          ${isDesktop ? "pt-20" : "pt-17"} 
-          ${containerClassName}
-        `}
+        className={`mx-auto max-w-[1120px] px-5 pt-[68px] sm:px-10 lg:pt-20 xl:px-0 ${containerClassName}`}
       >
         {children}
       </div>

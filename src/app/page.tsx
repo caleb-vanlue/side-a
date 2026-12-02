@@ -7,13 +7,13 @@ import {
   VinylRecord,
   ToneArmContainer,
 } from "../components";
-import { GitHubBadge, Navigation } from "../components/layout";
+import { Navigation } from "../components/layout";
+import NeedleHint from "../components/NeedleHint";
 import { useResponsiveVinyl } from "../hooks/useResponsiveVinyl";
-import { CONTACT } from "../lib/constants";
 import { useRecordPlayer } from "../components/RecordPlayerContext";
 
 export default function HomePage() {
-  const { isPlaying, isSpinning, canStart, canStop, play, stop } =
+  const { mode, isPlaying, isSpinning, canStart, canStop, currentTrackIndex, play, stop } =
     useRecordPlayer();
 
   const { isDesktop, playingPosition, sizing } = useResponsiveVinyl();
@@ -29,17 +29,15 @@ export default function HomePage() {
         <Navigation />
       </div>
 
-      {isPlaying && (
-        <div
-          className={`
-            fixed z-20 
-            ${isDesktop ? "top-24 left-10" : "top-20 left-0 right-0 px-3"}
-            transition-all duration-500 ease-in-out
-          `}
-        >
-          <ProjectCard isVisible={true} />
-        </div>
-      )}
+      <div
+        className={`
+          fixed z-20
+          ${isDesktop ? "top-24 left-10" : "top-20 left-0 right-0 px-3"}
+          transition-all duration-500 ease-in-out
+        `}
+      >
+        <ProjectCard isVisible={isPlaying} trackIndex={currentTrackIndex} />
+      </div>
 
       <div
         className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 ${
@@ -48,7 +46,7 @@ export default function HomePage() {
       >
         <div
           data-record-player
-          className={`flex items-center justify-center ${sizing.gap} ${sizing.offset}`}
+          className={`relative flex items-center justify-center ${sizing.gap} ${sizing.offset}`}
           style={{
             transformStyle: "preserve-3d",
             perspective: "1000px",
@@ -56,7 +54,7 @@ export default function HomePage() {
           }}
         >
           <div className={`${sizing.record} relative flex-shrink-0`}>
-            <VinylRecord backgroundColor="white" isSpinning={isSpinning} />
+            <VinylRecord isSpinning={isSpinning} />
           </div>
 
           <div
@@ -69,6 +67,13 @@ export default function HomePage() {
           >
             <ToneArmContainer />
           </div>
+
+          {/* Under the arm, pointing up at the needle. Desktop only: phones press Play. */}
+          {isDesktop && (
+            <div className="absolute right-0 top-full mt-1 w-56 translate-x-1/3">
+              <NeedleHint isVisible={mode === "idle"} />
+            </div>
+          )}
         </div>
 
         <PlayerControls
@@ -76,10 +81,8 @@ export default function HomePage() {
           onStop={stop}
           canStart={canStart}
           canStop={canStop}
-          isPlaying={isPlaying}
         />
       </div>
-      <GitHubBadge repoUrl={CONTACT.REPO} />
     </main>
   );
 }

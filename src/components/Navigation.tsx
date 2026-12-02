@@ -1,162 +1,174 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import useMediaQuery from "../hooks/useMediaQuery";
-import { NAVIGATION_LINKS } from "../lib/constants";
+import { NAVIGATION_LINKS, CONTACT } from "../lib/constants";
+import ThemeToggle from "./ThemeToggle";
+import NowSpinningPill from "./NowSpinningPill";
+import { FaGithub } from "react-icons/fa";
+
+function subscribeScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+const isScrolled = () => window.scrollY > 10;
 
 export default function Navigation() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const navRef = useRef<HTMLDivElement>(null);
+  const scrolled = useSyncExternalStore(subscribeScroll, isScrolled, () => false);
+  // The menu belongs to the page it was opened on, so moving to another page closes it
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const menuOpen = menuFor === pathname;
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    // Close menu when clicking outside
-    const handleClickOutside = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
+    if (!menuOpen) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") setMenuFor(null);
+        return;
+      }
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setMenuFor(null);
       }
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
     };
-  }, []);
+  }, [menuOpen]);
 
-  // Close menu when path changes
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+  // A solid ground once the page scrolls, fading out below instead of a hard edge
+  const solid = scrolled || menuOpen;
 
-  if (!mounted) {
-    return (
-      <nav className="fixed top-0 left-0 right-0 z-40 bg-white/10 backdrop-blur-sm py-5">
-        <div className="container mx-auto px-6 flex justify-center items-center">
-          <Link href="/" className="text-xl font-medium text-gray-900">
-            Caleb Van Lue
-          </Link>
-        </div>
-      </nav>
-    );
-  }
-
-  const mobileNav = (
-    <div ref={navRef} className="fixed top-0 left-0 right-0 z-50">
-      <nav
-        onClick={() => setMenuOpen(!menuOpen)}
-        className={`transition-all duration-300 cursor-pointer ${
-          scrolled
-            ? "bg-white/80 shadow-md backdrop-blur-md py-3"
-            : "bg-white/40 backdrop-blur-sm py-4"
-        }`}
-        style={{
-          boxShadow: scrolled ? "0 4px 20px rgba(0, 0, 0, 0.1)" : "none",
-          borderBottom: !scrolled
-            ? "1px solid rgba(255, 255, 255, 0.2)"
-            : "none",
-        }}
-      >
-        <div className="container mx-auto px-4 flex justify-center items-center relative">
-          <span className="text-xl font-medium text-gray-900">
-            Caleb Van Lue
-          </span>
-          <svg
-            className={`w-4 h-4 text-gray-800 absolute right-4 top-1/2 transform -translate-y-1/2 transition-transform duration-200 ${
-              menuOpen ? "rotate-180" : ""
-            }`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
-      </nav>
-
-      <div
-        className={`bg-white/90 backdrop-blur-md shadow-lg border-b border-white/40 overflow-hidden transition-all duration-300 ease-in-out ${
-          menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="container mx-auto px-4 py-2">
-          {NAVIGATION_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              prefetch={true}
-              className={`block py-3 text-center text-base ${
-                pathname === link.href
-                  ? "text-navy-600 font-medium border-b-2 border-navy-600 mx-8"
-                  : "text-gray-800 hover:text-navy-600 border-b border-gray-100"
-              } transition-colors duration-200`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
-  const desktopNav = (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/80 shadow-md backdrop-blur-md py-3"
-          : "bg-white/25 backdrop-blur-sm py-4"
+  return (
+    <header
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
+        solid ? "bg-ground" : "bg-transparent"
       }`}
-      style={{
-        boxShadow: scrolled ? "0 4px 20px rgba(0, 0, 0, 0.1)" : "none",
-        borderBottom: !scrolled ? "1px solid rgba(255, 255, 255, 0.2)" : "none",
-      }}
     >
-      <div className="container mx-auto px-6 flex justify-between items-center">
-        <Link href="/" className="text-xl font-medium text-gray-900">
+      {/* Three columns on desktop, so the links stay centered when the now-spinning pill appears */}
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-12">
+        <Link
+          href="/"
+          className="sa-hand shrink-0 justify-self-start whitespace-nowrap rounded-lg text-[26px] leading-none text-ink no-underline lg:text-[30px]"
+        >
           Caleb Van Lue
         </Link>
 
-        <div className="flex items-center space-x-8">
-          {NAVIGATION_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              prefetch={true}
-              className={`text-base font-medium transition-colors duration-200 ${
-                pathname === link.href
-                  ? "text-gray-900 border-b-2 border-navy-600"
-                  : "text-gray-800 hover:text-gray-900"
-              }`}
+        <nav aria-label="Pages" className="hidden lg:block">
+          <ul className="flex items-center gap-9">
+            {NAVIGATION_LINKS.map((link) => {
+              const current = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    prefetch
+                    aria-current={current ? "page" : undefined}
+                    className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg font-semibold no-underline transition-colors duration-150 ${
+                      current ? "text-accent" : "text-ink hover:text-accent"
+                    }`}
+                  >
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className={`h-[5px] w-[5px] rounded-full ${current ? "bg-accent" : "bg-transparent"}`}
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2.5 justify-self-end">
+          {pathname !== "/" && <NowSpinningPill />}
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <ThemeToggle />
+            <a
+              href={CONTACT.REPO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sa-icon-btn"
+              aria-label="This site's source on GitHub"
             >
-              {link.label}
-            </Link>
-          ))}
+              <FaGithub className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </div>
+          <button
+            type="button"
+            className="sa-icon-btn lg:hidden"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuFor(menuOpen ? null : pathname)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
+            </svg>
+          </button>
         </div>
       </div>
-    </nav>
-  );
 
-  return isDesktop ? desktopNav : mobileNav;
+      {menuOpen && (
+        <div id="site-menu" className="bg-ground px-4 pb-4 sm:px-6 lg:hidden">
+          <nav aria-label="Pages">
+            <ul className="flex flex-col">
+              {NAVIGATION_LINKS.map((link) => {
+                const current = pathname === link.href;
+                return (
+                  <li key={link.href} className="border-t border-line">
+                    <Link
+                      href={link.href}
+                      aria-current={current ? "page" : undefined}
+                      className={`flex min-h-12 items-center text-lg font-semibold no-underline ${
+                        current ? "text-accent" : "text-ink"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-2.5 border-t border-line pt-3">
+            <ThemeToggle />
+            <a
+              href={CONTACT.REPO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sa-icon-btn"
+              aria-label="This site's source on GitHub"
+            >
+              <FaGithub className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* Fab's fade: content scrolls under the header softly, never against a hard line */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-full h-[18px] bg-gradient-to-b from-ground to-transparent transition-opacity duration-200 ${
+          solid ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </header>
+  );
 }

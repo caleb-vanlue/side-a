@@ -5,7 +5,6 @@ import {
   TbChevronsRight,
 } from "react-icons/tb";
 import Button from "./Button";
-import Card from "./Card";
 import { Release, useCollection } from "./CollectionContext";
 import ReleaseGridSkeleton from "./ReleaseGridSkeleton";
 import LazyImage from "./LazyImage";
@@ -23,32 +22,40 @@ interface ReleaseGridProps {
   showRating?: boolean;
 }
 
-const GridKey = () => (
-  <div className="mb-6 p-4 bg-white/60 backdrop-blur-sm rounded-lg border border-white/40 shadow-sm">
-    <h3 className="text-sm font-medium text-gray-800 mb-3">Legend:</h3>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <div className="flex items-center gap-2">
-        <div className="w-3 h-3 bg-navy-400 rounded"></div>
-        <span className="text-gray-700">Vinyl color/variant</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="w-3 h-3 bg-navy-100 border border-navy-300 rounded"></div>
-        <span className="text-gray-700">Personal notes</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="flex">
-          <span className="text-yellow-400">★</span>
-          <span className="text-gray-300">★</span>
-        </div>
-        <span className="text-gray-700">My rating</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="w-3 h-3 bg-gray-600 rounded"></div>
-        <span className="text-gray-700">Format info (# of LPs)</span>
-      </div>
-    </div>
-  </div>
-);
+// A swatch for the vinyl's color, from the words Discogs uses. The first match wins;
+// anything else (splatter, marble, "Innie Edition") gets no swatch, only its words.
+const VINYL_SWATCHES: [RegExp, string][] = [
+  [/ketchup/i, "#d8452e"],
+  [/mustard|yellow/i, "#e8c547"],
+  [/relish|green/i, "#3f9b5a"],
+  [/blue/i, "#5b8fd6"],
+  [/red/i, "#c0392b"],
+  [/orange/i, "#e67e22"],
+  [/pink/i, "#e889a8"],
+  [/purple|violet/i, "#8e5cc4"],
+  [/gold/i, "#c9a227"],
+  [/silver|gr[ae]y/i, "#a0a0a0"],
+  [/clear|transparent/i, "#cfd6dc"],
+  [/white|cream/i, "#f4f1ea"],
+  [/black/i, "#111111"],
+];
+
+function swatchFor(color: string): string | null {
+  return VINYL_SWATCHES.find(([pattern]) => pattern.test(color))?.[1] ?? null;
+}
+
+// Vinyl is the default, so a single LP says nothing; anything else names its format
+function formatLabel(release: Release): string | null {
+  const format = release.basic_information.formats?.[0];
+  if (!format) return null;
+  const qty = Number(format.qty) || 1;
+  const isVinyl = format.name === "Vinyl";
+  if (qty > 1) return isVinyl ? `${qty} LP` : `${qty} ${format.name}`;
+  return isVinyl ? null : format.name;
+}
+
+const pageButton =
+  "sa-icon-btn h-10 w-10 disabled:opacity-40";
 
 export default function ReleaseGrid({
   releases,
@@ -62,8 +69,7 @@ export default function ReleaseGrid({
   onRetry,
   showRating = true,
 }: ReleaseGridProps) {
-  const { formatArtists, getVinylColor, getFormatInfo, handleReleaseClick } =
-    useCollection();
+  const { formatArtists, getVinylColor } = useCollection();
 
   if (loading) {
     return <ReleaseGridSkeleton pageSize={pageSize} />;
@@ -71,21 +77,18 @@ export default function ReleaseGrid({
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <p className="text-red-500 text-sm sm:text-base mb-4">Error: {error}</p>
-        <Button variant="primary" onClick={() => onRetry()}>
-          Retry
+      <div className="sa-card flex flex-col items-center gap-4 px-6 py-12 text-center">
+        <p className="font-semibold">The records didn&rsquo;t load.</p>
+        <p className="max-w-md text-sm text-muted">{error}</p>
+        <Button variant="soft" onClick={() => onRetry()}>
+          Try again
         </Button>
       </div>
     );
   }
 
   if (releases.length === 0) {
-    return (
-      <p className="text-gray-500 text-sm sm:text-base text-center py-12">
-        No items found.
-      </p>
-    );
+    return <p className="py-12 text-center text-muted">Nothing here yet.</p>;
   }
 
   const startItem = (currentPage - 1) * pageSize + 1;
@@ -93,150 +96,136 @@ export default function ReleaseGrid({
 
   return (
     <>
-      <GridKey />
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
         {releases.map((release) => {
-          const vinylColor = getVinylColor(release.basic_information.formats);
-          const formatInfo = getFormatInfo(release.basic_information.formats);
+          const info = release.basic_information;
+          const vinylColor = getVinylColor(info.formats);
+          const swatch = vinylColor ? swatchFor(vinylColor) : null;
+          const lps = formatLabel(release);
+          const artists = formatArtists(info.artists);
+          const note =
+            typeof release.notes === "string"
+              ? release.notes.trim()
+              : (release.notes ?? []).map((field) => field.value).join(" ").trim();
 
           return (
-            <Card
-              key={release.id}
-              onClick={() => handleReleaseClick(release)}
-              className="group p-0 h-full flex flex-col bg-white/80 hover:bg-white/90 border-white/40 shadow-sm hover:shadow-md transition-all duration-300"
-              padding="none"
-            >
-              <div className="aspect-square relative overflow-hidden rounded-t-lg">
-                {release.basic_information.cover_image &&
-                release.basic_information.cover_image !== "" ? (
-                  <LazyImage
-                    src={release.basic_information.cover_image}
-                    alt={`${release.basic_information.title} cover`}
-                    className="object-cover"
-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                    <svg
-                      className="w-12 h-12 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                      />
-                    </svg>
+            <li key={release.id}>
+              <a
+                href={`https://www.discogs.com/release/${info.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sa-card group flex h-full flex-col overflow-hidden no-underline transition-transform duration-150 ease-[var(--ease-out-soft)] hover:-translate-y-0.5 active:scale-[0.98]"
+              >
+                <div className="relative aspect-square overflow-hidden">
+                  {info.cover_image ? (
+                    <LazyImage
+                      src={info.cover_image}
+                      alt={`Cover of ${info.title} by ${artists}`}
+                      className="object-cover"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-line" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col gap-2 px-4 pb-5 pt-4 sm:px-[18px]">
+                  <div className="flex flex-col gap-0.5">
+                    <h3 className="line-clamp-2 text-base font-bold leading-snug sm:text-[17px]">
+                      {info.title}
+                    </h3>
+                    <p className="truncate text-sm text-muted">
+                      {artists}
+                      {info.year ? `, ${info.year}` : ""}
+                    </p>
                   </div>
-                )}
-                <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-20 transition-opacity duration-200 rounded-t-lg" />
-              </div>
 
-              <div className="flex-1 flex flex-col mt-2 p-3 text-center sm:text-left">
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
-                    {release.basic_information.title}
-                  </p>
-                  <p className="text-xs text-gray-600 truncate">
-                    {formatArtists(release.basic_information.artists)}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {release.basic_information.year}
-                  </p>
-                  {formatInfo && (
-                    <p className="text-xs text-gray-600 mt-1">{formatInfo}</p>
-                  )}
-                  {showRating && release.rating > 0 && (
-                    <div className="flex justify-center sm:justify-start mt-1">
-                      {[...Array(5)].map((_, i) => (
-                        <span
-                          key={i}
-                          className={`text-xs ${
-                            i < release.rating
-                              ? "text-yellow-400"
-                              : "text-gray-300"
-                          }`}
-                        >
-                          ★
+                  {(vinylColor || lps || (showRating && release.rating > 0)) && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(vinylColor || lps) && (
+                        <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-line px-2.5 text-xs font-semibold">
+                          {swatch && (
+                            <i
+                              aria-hidden="true"
+                              className="h-2 w-2 rounded-full shadow-[inset_0_0_0_1px_rgba(127,127,127,0.4)]"
+                              style={{ background: swatch }}
+                            />
+                          )}
+                          {[vinylColor, lps].filter(Boolean).join(", ")}
                         </span>
-                      ))}
+                      )}
+                      {showRating && release.rating > 0 && (
+                        <span
+                          className="text-[13px] tracking-[2px] text-accent"
+                          role="img"
+                          aria-label={`Rated ${release.rating} of 5`}
+                        >
+                          {"★".repeat(release.rating)}
+                          {"☆".repeat(Math.max(0, 5 - release.rating))}
+                        </span>
+                      )}
                     </div>
                   )}
-                  {vinylColor && (
-                    <div className="text-xs text-navy-500 font-medium mt-1">
-                      {vinylColor}
-                    </div>
-                  )}
-                </div>
 
-                <div className="mt-2 space-y-1">
-                  {release.notes && (
-                    <div className="text-xs text-gray-700 font-medium bg-navy-100 px-2 py-1 rounded border border-navy-300">
-                      {typeof release.notes === "string"
-                        ? release.notes
-                        : "Custom notes"}
-                    </div>
+                  {note && (
+                    <p className="sa-hand mt-1 text-[19px] leading-snug text-accent">{note}</p>
                   )}
                 </div>
-              </div>
-            </Card>
+              </a>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {totalPages > 1 && (
-        <div className="mt-8 flex flex-col items-center gap-3 bg-white/50 backdrop-blur-[2px] px-4 py-3 rounded-lg border border-white/40 shadow-sm">
-          <p className="text-sm text-gray-700 font-medium">
-            {startItem.toLocaleString()}–{endItem.toLocaleString()} of{" "}
+        <nav aria-label="Pages of records" className="mt-10 flex flex-col items-center gap-3">
+          <p className="text-sm tabular-nums text-muted">
+            {startItem.toLocaleString()} to {endItem.toLocaleString()} of{" "}
             {totalItems.toLocaleString()}
           </p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
+              type="button"
               onClick={() => onPageChange(1)}
               disabled={currentPage === 1}
               aria-label="First page"
-              className="flex items-center justify-center w-9 h-9 rounded-md border border-white/40 bg-white/80 text-gray-600 hover:bg-white/95 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+              className={pageButton}
             >
-              <TbChevronsLeft size={18} />
+              <TbChevronsLeft size={18} aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={() => onPageChange(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
               aria-label="Previous page"
-              className="flex items-center justify-center w-9 h-9 rounded-md border border-white/40 bg-white/80 text-gray-600 hover:bg-white/95 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+              className={pageButton}
             >
-              <TbChevronLeft size={18} />
+              <TbChevronLeft size={18} aria-hidden="true" />
             </button>
-
-            <span className="px-4 py-2 text-sm text-gray-700 tabular-nums">
-              {currentPage} / {totalPages}
+            <span className="px-4 text-sm font-semibold tabular-nums">
+              {currentPage} of {totalPages}
             </span>
-
             <button
-              onClick={() =>
-                onPageChange(Math.min(totalPages, currentPage + 1))
-              }
+              type="button"
+              onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
               aria-label="Next page"
-              className="flex items-center justify-center w-9 h-9 rounded-md border border-white/40 bg-white/80 text-gray-600 hover:bg-white/95 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+              className={pageButton}
             >
-              <TbChevronRight size={18} />
+              <TbChevronRight size={18} aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={() => onPageChange(totalPages)}
               disabled={currentPage === totalPages}
               aria-label="Last page"
-              className="flex items-center justify-center w-9 h-9 rounded-md border border-white/40 bg-white/80 text-gray-600 hover:bg-white/95 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+              className={pageButton}
             >
-              <TbChevronsRight size={18} />
+              <TbChevronsRight size={18} aria-hidden="true" />
             </button>
           </div>
-          <p className="text-xs text-gray-500">Updated daily</p>
-        </div>
+          <p className="text-xs text-muted">Updated daily</p>
+        </nav>
       )}
     </>
   );

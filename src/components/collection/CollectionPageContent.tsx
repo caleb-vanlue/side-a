@@ -66,53 +66,36 @@ function CollectionTabs() {
     fetchWantlist,
   ]);
 
+  const tabs = [
+    { id: "collection", label: "Collection", count: collectionTotalItems },
+    { id: "wantlist", label: "Wantlist", count: wantlistTotalItems },
+    { id: "suggestions", label: "Suggestions", count: 0 },
+  ] as const;
+
   return (
     <>
-      <div className="flex justify-center mb-8 pt-4">
-        <div className="inline-flex rounded-lg bg-white/50 backdrop-blur-sm p-1 border border-white/40 shadow-sm">
-          <button
-            onClick={() => setActiveTab("collection")}
-            className={`
-        px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200 text-sm sm:text-base
-        ${
-          activeTab === "collection"
-            ? "bg-white/80 text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-800 hover:bg-white/30 cursor-pointer"
-        }
-      `}
-          >
-            Collection
-          </button>
-          <button
-            onClick={() => setActiveTab("wantlist")}
-            className={`
-        px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200 text-sm sm:text-base
-        ${
-          activeTab === "wantlist"
-            ? "bg-white/80 text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-800 hover:bg-white/30 cursor-pointer"
-        }
-      `}
-          >
-            Wantlist
-          </button>
-          <button
-            onClick={() => setActiveTab("suggestions")}
-            className={`
-        px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200 text-sm sm:text-base
-        ${
-          activeTab === "suggestions"
-            ? "bg-white/80 text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-800 hover:bg-white/30 cursor-pointer"
-        }
-      `}
-          >
-            Suggestions
-          </button>
+      <div className="mb-6 overflow-x-auto">
+        <div className="sa-seg" role="tablist" aria-label="Which records">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls="records-panel"
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+              {tab.count > 0 && (
+                <span className="text-[13px] tabular-nums text-muted">{tab.count}</span>
+              )}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto">
+      <div id="records-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
         {activeTab === "collection" ? (
           <div>
             <CollectionControls
@@ -174,7 +157,7 @@ export default function CollectionPageContent() {
     <CollectionProvider>
       <CollectionLayout
         title="My Records"
-        description="You can learn a lot about someone from what they listen to..."
+        aside="you can learn a lot about someone from what they listen to."
       >
         <CollectionTabs />
       </CollectionLayout>

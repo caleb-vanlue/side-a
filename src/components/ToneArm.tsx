@@ -1,7 +1,8 @@
 import React from "react";
 import { motion, type MotionValue } from "framer-motion";
 
-// Arm geometry in SVG units. The pivot is shared with ToneArmContainer's
+// Colors come from the theme (globals.css, --sa-arm*): today's grays by day,
+// lighter by night so the arm reads on the dark page. Arm geometry in SVG units. The pivot is shared with ToneArmContainer's
 // drag math, so both must use these values.
 export const TONE_ARM_VIEWBOX = { width: 100, height: 300 };
 export const TONE_ARM_PIVOT = { x: 50, y: 20 };
@@ -30,12 +31,12 @@ const ToneArm = React.memo<ToneArmProps>(({ rotation }) => {
           cx={TONE_ARM_PIVOT.x}
           cy={TONE_ARM_PIVOT.y}
           r="12"
-          fill="#2a2a2a"
-          stroke="#1a1a1a"
+          fill="var(--sa-arm-dark)"
+          stroke="var(--sa-arm-stroke)"
           strokeWidth="1"
         />
-        <circle cx={TONE_ARM_PIVOT.x} cy={TONE_ARM_PIVOT.y} r="8" fill="#3a3a3a" />
-        <circle cx={TONE_ARM_PIVOT.x} cy={TONE_ARM_PIVOT.y} r="4" fill="#1a1a1a" />
+        <circle cx={TONE_ARM_PIVOT.x} cy={TONE_ARM_PIVOT.y} r="8" fill="var(--sa-arm)" />
+        <circle cx={TONE_ARM_PIVOT.x} cy={TONE_ARM_PIVOT.y} r="4" fill="var(--sa-arm-stroke)" />
       </svg>
 
       <motion.div
@@ -52,31 +53,31 @@ const ToneArm = React.memo<ToneArmProps>(({ rotation }) => {
           className="w-full h-full overflow-visible"
           aria-hidden="true"
         >
-          <rect x="47" y="20" width="6" height="180" fill="#3a3a3a" rx="3" />
+          <rect x="47" y="20" width="6" height="180" fill="var(--sa-arm)" rx="3" />
 
           <circle
             cx="50"
             cy="200"
             r="8"
-            fill="#2a2a2a"
-            stroke="#1a1a1a"
+            fill="var(--sa-arm-dark)"
+            stroke="var(--sa-arm-stroke)"
             strokeWidth="1"
           />
 
-          <rect x="48" y="200" width="4" height="60" fill="#3a3a3a" rx="2" />
+          <rect x="48" y="200" width="4" height="60" fill="var(--sa-arm)" rx="2" />
 
           <g>
             <path
               d="M 45 260 L 45 270 L 50 275 L 55 270 L 55 260 Z"
-              fill="#2a2a2a"
-              stroke="#1a1a1a"
+              fill="var(--sa-arm-dark)"
+              stroke="var(--sa-arm-stroke)"
               strokeWidth="1"
             />
-            <rect x="49" y="270" width="2" height="10" fill="#1a1a1a" />
+            <rect x="49" y="270" width="2" height="10" fill="var(--sa-arm-stroke)" />
             <path d="M 49 280 L 50 285 L 51 280 Z" fill="#888" />
           </g>
 
-          <rect x="45" y="5" width="10" height="15" fill="#4a4a4a" rx="5" />
+          <rect x="45" y="5" width="10" height="15" fill="var(--sa-arm-light)" rx="5" />
 
           <rect
             x="49"

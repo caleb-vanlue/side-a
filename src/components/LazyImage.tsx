@@ -30,7 +30,7 @@ export default function LazyImage({
       {(!isVisible || !isLoaded) && !hasError && (
         <div className="absolute inset-0 z-10">
           {placeholder || (
-            <div className="w-full h-full bg-gray-200 animate-pulse" />
+            <div className="w-full h-full bg-line motion-safe:animate-pulse" />
           )}
         </div>
       )}
@@ -51,9 +51,9 @@ export default function LazyImage({
       )}
 
       {hasError && (
-        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+        <div className="w-full h-full bg-line flex items-center justify-center">
           <svg
-            className="w-12 h-12 text-gray-400"
+            className="w-12 h-12 text-muted"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

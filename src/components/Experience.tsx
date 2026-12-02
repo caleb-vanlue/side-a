@@ -5,233 +5,257 @@ import { Section } from "./shared/Section";
 import { SectionTitle } from "./shared/SectionTitle";
 import { TechTag } from "./shared/TechTag";
 
-interface ExperienceItem {
-  company: string;
-  companyUrl?: string;
-  position: string;
-  duration: string;
+interface Track {
+  /** Side and number, like a tracklist: A for work, B for school */
+  number: string;
+  title: string;
+  place: string;
+  placeUrl?: string;
   location: string;
-  description: string[];
+  dates: string;
+  /** The running time, under the dates */
+  length?: string;
+  notes: React.ReactNode[];
   technologies?: string[];
 }
 
+// Job titles keep their own capitalization (docs/adr/0001-the-design-pass.md).
+const TRACKS: Track[] = [
+  {
+    number: "A1",
+    title: "Founder & Principal Engineer",
+    place: "Fifty Thirds",
+    placeUrl: "https://fiftythirds.com",
+    location: "Fort Wayne, IN",
+    dates: "Sep 2025 to now",
+    notes: [
+      "Started and run a one-person software studio, handling everything from scoping, building, and supporting projects to the business side of running a company",
+      "Build real-time web applications and the APIs and databases behind them, with a focus on reliability, performance, and interfaces that stay fast and accessible",
+      "Develop connected hardware end to end, from embedded firmware and signal processing to the cloud backend and the companion app that people actually use",
+      "Make privacy, accessibility, and cost part of the design from the start, keeping only the data a feature needs and writing decisions down before any code",
+      "Run self-hosted infrastructure and CI with automated testing and backups, and use Claude Code daily for planning, implementation, and code review",
+    ],
+    technologies: [
+      "Next.js",
+      "Expo",
+      "React Native",
+      "TypeScript",
+      "PostgreSQL",
+      "PostGIS",
+      "MapLibre",
+      "Stripe",
+      "Passkeys",
+      "Astro",
+      "Supabase",
+      "C++",
+      "ESP32 / ESP-IDF",
+      "Docker",
+      "Claude Code",
+    ],
+  },
+  {
+    number: "A2",
+    title: "Software Engineer",
+    place: "The Ferguson Agency",
+    placeUrl: "https://theferg.com",
+    location: "Fort Wayne, IN",
+    dates: "Mar 2025 to Sep 2025",
+    length: "7 mo",
+    notes: [
+      "Built critical extensions to functionality of Ferguson's in-house software solutions using Next.js, NestJS, and GraphQL, improving user experience for multiple clients simultaneously",
+      "Wrote data migration scripts using PostgreSQL and MongoDB to move vital client and product data between environments to simplify tedious manual processes",
+      "Applied UTM features across Ferguson's fleet of WordPress sites, improving analytics and visibility into software usage",
+    ],
+    technologies: [
+      "Next.js",
+      "Tailwind CSS",
+      "NestJS",
+      "TypeScript",
+      "PostgreSQL",
+      "MongoDB",
+      "WordPress",
+      "Railway",
+      "GraphQL",
+      "Google Cloud",
+    ],
+  },
+  {
+    number: "A3",
+    title: "Software Engineer",
+    place: "Sweetwater Sound",
+    placeUrl: "https://sweetwater.com",
+    location: "Fort Wayne, IN",
+    dates: "May 2022 to Oct 2024",
+    length: "2 yr 6 mo",
+    notes: [
+      "Shipped ~15 REST APIs in NestJS and ASP.NET powering Sweetwater's distribution operations (receiving through order fulfillment), plus mobile tools in SwiftUI and Jetpack Compose for associates to take advantage of these services at scale",
+      "Added indexes and query optimizations across logistics relational databases and services to improve efficiency of warehouse operations",
+      "Ran daily code reviews to regularly catch issues before reaching production and to standardize team code quality and knowledge",
+    ],
+    technologies: [
+      "NestJS",
+      "TypeScript",
+      "PostgreSQL",
+      "ASP.NET",
+      "C#",
+      "React",
+      "Vue.js",
+      "Kotlin",
+      "Apache Kafka",
+      "SwiftUI",
+      "Jetpack Compose",
+      "Google Cloud",
+    ],
+  },
+  {
+    number: "A4",
+    title: "Teaching Assistant, Computer Science Department",
+    place: "Ball State University",
+    placeUrl: "https://www.bsu.edu",
+    location: "Muncie, IN",
+    dates: "Jan 2020 to Dec 2021",
+    length: "2 yr",
+    notes: [
+      "Tutored 50+ students in object-oriented programming and algorithm design",
+      "Worked with faculty to adjust course material based on student feedback, helping with retention and course satisfaction",
+    ],
+  },
+  {
+    number: "B1",
+    title: "Bachelor of Science, Computer Science",
+    place: "Ball State University",
+    placeUrl: "https://www.bsu.edu",
+    location: "Muncie, IN",
+    dates: "2019 to 2022",
+    length: "Summa Cum Laude",
+    notes: [
+      "Comprehensive curriculum covering Software Engineering, Data Structures & Algorithms, Programming Languages, Cloud Computing, and Networking fundamentals",
+      <>
+        Developed a mobile fitness application for the BSU{" "}
+        <a
+          href="https://www.bsu.edu/academics/collegesanddepartments/kinesiology/facilities/adult-fitness"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sa-link"
+        >
+          Adult Physical Fitness Program
+        </a>{" "}
+        as my senior capstone project, delivering a real-world solution for campus health initiatives
+      </>,
+    ],
+  },
+];
+
 export default function Experience() {
-  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
+  const [open, setOpen] = useState<Set<string>>(() => new Set(["A1"]));
 
-  const experiences: ExperienceItem[] = [
-    {
-      company: "Fifty Thirds",
-      companyUrl: "https://fiftythirds.com",
-      position: "Founder & Principal Engineer",
-      duration: "September 2025 - Present",
-      location: "Fort Wayne, IN",
-      description: [
-        "Started and run a one-person software studio, handling everything from scoping, building, and supporting projects to the business side of running a company",
-        "Build real-time web applications and the APIs and databases behind them, with a focus on reliability, performance, and interfaces that stay fast and accessible",
-        "Develop connected hardware end to end, from embedded firmware and signal processing to the cloud backend and the companion app that people actually use",
-        "Make privacy, accessibility, and cost part of the design from the start, keeping only the data a feature needs and writing decisions down before any code",
-        "Run self-hosted infrastructure and CI with automated testing and backups, and use Claude Code daily for planning, implementation, and code review",
-      ],
-      technologies: [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "NestJS",
-        "PostgreSQL",
-        "Supabase",
-        "Expo",
-        "C++",
-        "ESP32 / ESP-IDF",
-        "Python",
-        "Docker",
-        "TrueNAS",
-        "Linux",
-        "Cloudflare",
-        "Plex Media Server",
-        "Jellyfin",
-        "Claude Code",
-      ],
-    },
-    {
-      company: "The Ferguson Agency",
-      companyUrl: "https://theferg.com",
-      position: "Software Engineer",
-      duration: "March 2025 - September 2025",
-      location: "Fort Wayne, IN",
-      description: [
-        "Built critical extensions to functionality of Ferguson's in-house software solutions using Next.js, NestJS, and GraphQL, improving user experience for multiple clients simultaneously",
-        "Wrote data migration scripts using PostgreSQL and MongoDB to move vital client and product data between environments to simplify tedious manual processes",
-        "Applied UTM features across Ferguson's fleet of WordPress sites, improving analytics and visibility into software usage",
-      ],
-      technologies: [
-        "Next.js",
-        "Tailwind CSS",
-        "NestJS",
-        "TypeScript",
-        "PostgreSQL",
-        "MongoDB",
-        "WordPress",
-        "Railway",
-        "GraphQL",
-        "Google Cloud",
-      ],
-    },
-    {
-      company: "Sweetwater Sound",
-      companyUrl: "https://sweetwater.com",
-      position: "Software Engineer",
-      duration: "May 2022 - October 2024",
-      location: "Fort Wayne, IN",
-      description: [
-        "Shipped ~15 REST APIs in NestJS and ASP.NET powering Sweetwater's distribution operations (receiving through order fulfillment), plus mobile tools in SwiftUI and Jetpack Compose for associates to take advantage of these services at scale",
-        "Added indexes and query optimizations across logistics relational databases and services to improve efficiency of warehouse operations",
-        "Ran daily code reviews to regularly catch issues before reaching production and to standardize team code quality and knowledge",
-      ],
-      technologies: [
-        "NestJS",
-        "TypeScript",
-        "PostgreSQL",
-        "ASP.NET",
-        "C#",
-        "React",
-        "Vue.js",
-        "Kotlin",
-        "Apache Kafka",
-        "SwiftUI",
-        "Jetpack Compose",
-        "Google Cloud",
-      ],
-    },
-    {
-      company: "Ball State University",
-      companyUrl: "https://www.bsu.edu",
-      position: "Teaching Assistant - Computer Science Department",
-      duration: "January 2020 - December 2021",
-      location: "Muncie, IN",
-      description: [
-        "Tutored 50+ students in object-oriented programming and algorithm design",
-        "Worked with faculty to adjust course material based on student feedback, helping with retention and course satisfaction",
-      ],
-    },
-  ];
-
-  const toggleExpanded = (index: number) => {
-    setExpandedItems((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(index)) {
-        newSet.delete(index);
-      } else {
-        newSet.add(index);
-      }
-      return newSet;
+  const toggle = (number: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(number)) next.delete(number);
+      else next.add(number);
+      return next;
     });
-  };
 
   return (
-    <Section>
-      <SectionTitle>Experience</SectionTitle>
-      <div className="space-y-6">
-        {experiences.map((experience, index) => {
-          const isExpanded = expandedItems.has(index);
+    <Section labelledBy="experience">
+      <SectionTitle
+        id="experience"
+        kicker="Tracklist"
+        aside={
+          <a href="/doc/Caleb Van Lue.pdf" download className="sa-quiet">
+            The whole thing, as a PDF
+          </a>
+        }
+      >
+        Experience
+      </SectionTitle>
 
+      <ol>
+        {TRACKS.map((track) => {
+          const isOpen = open.has(track.number);
+          const panelId = `track-${track.number}`;
           return (
-            <div
-              key={`${experience.company}-${index}`}
-              className="border border-white/40 rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 bg-white/60 backdrop-blur-[2px]"
-              style={{
-                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-              }}
+            <li
+              key={track.number}
+              className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-start gap-x-3 gap-y-1 border-t border-line py-6 sm:grid-cols-[56px_minmax(0,1fr)_220px_44px] sm:gap-x-4"
             >
-              <div className="p-6">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
-                  <div className="flex-1">
-                    <h3 className="text-xl font-medium text-gray-800 mb-1">
-                      {experience.position}
-                    </h3>
-                    <div className="flex items-center gap-2 mb-2">
-                      {experience.companyUrl ? (
-                        <a
-                          href={experience.companyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-navy-600 hover:text-navy-700 transition-colors duration-200 underline decoration-navy-600/30 hover:decoration-navy-700/50 font-medium"
-                        >
-                          {experience.company}
-                        </a>
-                      ) : (
-                        <span className="text-navy-600 font-medium">
-                          {experience.company}
-                        </span>
-                      )}
-                      <span className="text-gray-400">•</span>
-                      <span className="text-gray-600 text-sm">
-                        {experience.location}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-sm text-gray-500 font-medium">
-                    {experience.duration}
-                  </div>
-                </div>
+              <span className="pt-1 text-sm font-extrabold tracking-[0.06em] text-accent">
+                {track.number}
+              </span>
 
-                {experience.technologies &&
-                  experience.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {experience.technologies.map((tech) => (
-                        <TechTag key={tech} technology={tech} />
-                      ))}
-                    </div>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <h3 className="text-[21px] font-bold leading-snug tracking-tight">
+                  {track.title}
+                </h3>
+                <p className="text-muted">
+                  {track.placeUrl ? (
+                    <a href={track.placeUrl} target="_blank" rel="noopener noreferrer" className="sa-link">
+                      {track.place}
+                    </a>
+                  ) : (
+                    track.place
                   )}
+                  , {track.location}
+                </p>
+                {/* On a phone the dates sit under the place */}
+                <p className="text-sm tabular-nums text-muted sm:hidden">
+                  {track.dates}
+                  {track.length && `, ${track.length}`}
+                </p>
 
-                <button
-                  onClick={() => toggleExpanded(index)}
-                  className="flex items-center gap-2 text-navy-600 hover:text-navy-700 transition-colors duration-200 text-sm font-medium cursor-pointer"
-                >
-                  <span>{isExpanded ? "Show less" : "Show details"}</span>
-                  <svg
-                    className={`w-4 h-4 transition-transform duration-200 ${
-                      isExpanded ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
+                {isOpen && (
+                  <div id={panelId}>
+                    <ul className="mt-3 flex max-w-[680px] list-disc flex-col gap-2 pl-[18px] leading-relaxed marker:text-accent">
+                      {track.notes.map((note, i) => (
+                        <li key={i}>{note}</li>
+                      ))}
+                    </ul>
+                    {track.technologies && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {track.technologies.map((tech) => (
+                          <TechTag key={tech} technology={tech} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div
-                className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                  isExpanded ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
-                }`}
+              <div className="hidden flex-col items-end gap-1 pt-0.5 sm:flex">
+                <span className="text-[15px] font-semibold tabular-nums">{track.dates}</span>
+                {track.length && (
+                  <span className="text-[13px] tabular-nums text-muted">{track.length}</span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => toggle(track.number)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                aria-label={`${isOpen ? "Hide" : "Show"} details for ${track.place}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-transform duration-200 hover:text-ink active:scale-95"
               >
-                <div className="px-6 pb-6 border-t border-gray-100 pt-4">
-                  <h4 className="text-sm font-medium text-gray-700 mb-3">
-                    Key Responsibilities & Achievements
-                  </h4>
-                  <ul className="space-y-2">
-                    {experience.description.map((item, itemIndex) => (
-                      <li
-                        key={itemIndex}
-                        className="text-gray-600 leading-relaxed flex items-start gap-2"
-                      >
-                        <span className="text-navy-600 mt-2 text-xs">•</span>
-                        <span className="text-sm">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </Section>
   );
 }

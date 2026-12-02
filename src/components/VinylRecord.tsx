@@ -15,7 +15,7 @@ interface VinylRecordProps {
 }
 
 const VinylRecord = React.memo<VinylRecordProps>(
-  ({ backgroundColor = "white", isSpinning = false, rotationSpeed = 1 }) => {
+  ({ backgroundColor = "var(--sa-ground)", isSpinning = false, rotationSpeed = 1 }) => {
     const recordRef = useRef<HTMLDivElement>(null);
 
     const { rotation, isDragging, handlers } = useVinylRotation({

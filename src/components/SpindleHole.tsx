@@ -14,9 +14,8 @@ const SpindleHole = React.memo<SpindleHoleProps>(
         style={{
           width: `${VINYL_CONSTANTS.SPINDLE_HOLE_SIZE_PERCENTAGE}%`,
           height: `${VINYL_CONSTANTS.SPINDLE_HOLE_SIZE_PERCENTAGE}%`,
-          backgroundColor: isPlaying
-            ? "rgba(255, 255, 255, 0.3)"
-            : backgroundColor,
+          // Idle, the hole shows the page's ground; playing, a frosted window onto the gradient
+          backgroundColor: isPlaying ? "rgba(255, 255, 255, 0.3)" : backgroundColor,
           backdropFilter: isPlaying ? "blur(5px)" : "none",
           transition: "all 0.5s ease-in-out",
         }}
