@@ -1,7 +1,123 @@
 @import "tailwindcss";
 
-/* Accent colour, matched to the record label (navy-800) */
+/* Side A's design system (docs/adr/0001-the-design-pass.md).
+   Day first, with a night mode. Fab's feel (buttons that press, round pills, 20 px cards,
+   fades instead of hard edges) and Fifty Thirds' manners (Archivo for reading, a light
+   handwritten aside for the jokes), with Side A's own colors: vinyl, cream ink and the
+   record label's navy as the one accent. */
+
+@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
+
+/* Roles. Day is the default, and what shows before the theme script runs. Every pair
+   below reads at least 4.5:1 as text (outline: 3:1 as a shape). */
+:root,
+[data-theme="day"] {
+  --sa-ground: #f7f2e4;
+  --sa-surface: #fffcf4;
+  --sa-line: #e8e0cb;
+  --sa-edge: #cdd5e3;
+  --sa-outline: #6b7a96;
+  --sa-text: #141821;
+  --sa-muted: #5b5648;
+  --sa-accent: #355187;
+  --sa-accent-deep: #1c3459;
+  --sa-on-accent: #ffffff;
+  --sa-accent-text: #355187;
+  --sa-wash: rgba(20, 24, 33, 0.04);
+  --sa-shadow: rgba(60, 48, 20, 0.18);
+  /* The tone arm as it has always been */
+  --sa-arm: #3a3a3a;
+  --sa-arm-dark: #2a2a2a;
+  --sa-arm-stroke: #1a1a1a;
+  --sa-arm-light: #4a4a4a;
+  color-scheme: light;
+}
+
+/* Night, by choice: the record label itself (docs/adr/0001-the-design-pass.md). Its navy is
+   the page, its cream is the ink and the main action, with navy words on cream buttons like the
+   label's printing; links and asides are a warm gold. */
+[data-theme="night"] {
+  --sa-ground: #0f1a2e;
+  --sa-surface: #17243d;
+  --sa-line: #22314e;
+  --sa-edge: #2f405f;
+  --sa-outline: #8494b3;
+  --sa-text: #f1e8d0;
+  --sa-muted: #b3b6bd;
+  --sa-accent: #f1e8d0;
+  --sa-accent-deep: #b8a77f;
+  --sa-on-accent: #1c3459;
+  --sa-accent-text: #e9cf96;
+  --sa-wash: rgba(241, 232, 208, 0.08);
+  --sa-shadow: rgba(4, 8, 20, 0.5);
+  /* The tone arm: today's shapes, in brushed cream metal so they read on the navy */
+  --sa-arm: #cfc8b6;
+  --sa-arm-dark: #8d877a;
+  --sa-arm-stroke: #5e5a52;
+  --sa-arm-light: #e4ddca;
+  color-scheme: dark;
+}
+
+/* Product rooms: Fab and Now Playing keep their own colors, inside their own cards only.
+   They override the roles, so chips and buttons inside take the product's colors. */
+.fab-room {
+  /* Fab's night (fab repo, packages/tokens; Roller Disco, its ADR-0031) */
+  --sa-ground: #130f2a;
+  --sa-surface: #1f1a3e;
+  --sa-line: #2d2654;
+  --sa-edge: #40377a;
+  --sa-outline: #7066b6;
+  --sa-text: #f5f2ff;
+  --sa-muted: #aca4d8;
+  --sa-accent: #ffe14d;
+  --sa-accent-deep: #b08e00;
+  --sa-on-accent: #130f2a;
+  --sa-accent-text: #9eadff;
+  --fab-sun-1: #3a2a8c;
+  --fab-sun-2: #7c4bd6;
+  --fab-sun-3: #ff5f5a;
+  --fab-sun-4: #ffe14d;
+  --fab-sun-opacity: 0.55;
+  background: var(--sa-ground);
+  color: var(--sa-text);
+}
+[data-theme="day"] .fab-room {
+  /* Fab's day */
+  --sa-ground: #f5f4ff;
+  --sa-surface: #ffffff;
+  --sa-line: #e6e3fa;
+  --sa-edge: #d3cdf2;
+  --sa-outline: #857eb6;
+  --sa-text: #16123a;
+  --sa-muted: #575181;
+  --sa-on-accent: #16123a;
+  --sa-accent-text: #3644c4;
+  --fab-sun-1: #9aa8ff;
+  --fab-sun-2: #5ef0d8;
+  --fab-sun-3: #c2f57a;
+  --fab-sun-4: #ffe14d;
+  --fab-sun-opacity: 0.7;
+}
+.np-room {
+  /* Now Playing's dashboard (now-playing repo, src/app/globals.css), dark in both themes */
+  --sa-ground: #0d1117;
+  --sa-surface: #161b22;
+  --sa-line: #1f2733;
+  --sa-edge: #30363d;
+  --sa-outline: #8b949e;
+  --sa-text: #ffffff;
+  --sa-muted: #8b949e;
+  --sa-accent: #00a4dc;
+  --sa-accent-deep: #006b8f;
+  --sa-on-accent: #0d1117;
+  --sa-accent-text: #00a4dc;
+  background: var(--sa-ground);
+  color: var(--sa-text);
+  color-scheme: dark;
+}
+
 @theme {
+  /* The record label's navy scale (navy-800 is the label). Kept for the label's own art. */
   --color-navy-50: #f2f5fa;
   --color-navy-100: #e1e8f3;
   --color-navy-200: #c4d1e7;
@@ -13,6 +129,28 @@
   --color-navy-800: #1c3459;
   --color-navy-900: #142643;
   --color-navy-950: #0e1b33;
+
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-hand: var(--font-handwriting), cursive;
+
+  --radius-card: 20px;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* The roles as Tailwind colors: bg-ground, bg-surface, text-ink, text-muted, text-accent… */
+@theme inline {
+  --color-ground: var(--sa-ground);
+  --color-surface: var(--sa-surface);
+  --color-line: var(--sa-line);
+  --color-edge: var(--sa-edge);
+  --color-outline: var(--sa-outline);
+  --color-ink: var(--sa-text);
+  --color-muted: var(--sa-muted);
+  --color-accent: var(--sa-accent-text);
+  --color-accent-fill: var(--sa-accent);
+  --color-accent-deep: var(--sa-accent-deep);
+  --color-on-accent: var(--sa-on-accent);
 }
 
 @layer base {
@@ -20,7 +158,342 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+  }
+
+  html {
+    background: var(--sa-ground);
+    color: var(--sa-text);
     scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Transparent, so the playing gradient (a fixed canvas behind everything) shows through */
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    background: transparent;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sa-accent-text);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--sa-accent);
+    color: var(--sa-on-accent);
+  }
+}
+
+@layer components {
+  /* Type: two voices. Archivo for the facts, my handwriting for me talking. */
+  .sa-hand {
+    font-family: var(--font-hand);
+    font-weight: 400;
+  }
+  .sa-aside {
+    font-family: var(--font-hand);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    color: var(--sa-accent-text);
+  }
+  .sa-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sa-muted);
+  }
+  .sa-h2 {
+    font-size: clamp(2.125rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .sa-card {
+    background: var(--sa-surface);
+    border-radius: var(--radius-card);
+  }
+
+  /* Buttons press like Fab's. Full lift (4 px) for the one main action, soft lift (2 px)
+     for the rest. Press sinks into place; release springs back. Transform and shadow only. */
+  .sa-btn {
+    --lift: 4px;
+    --side: var(--sa-accent-deep);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--sa-accent);
+    color: var(--sa-on-accent);
+    box-shadow:
+      0 var(--lift) 0 var(--side),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition:
+      transform 200ms var(--ease-spring),
+      box-shadow 200ms var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .sa-btn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 calc(var(--lift) + 1px) 0 var(--side),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+  }
+  .sa-btn:active {
+    transform: translateY(var(--lift));
+    box-shadow:
+      0 0 0 var(--side),
+      inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    transition-duration: 60ms;
+    transition-timing-function: ease-out;
+  }
+  .sa-btn-soft {
+    --lift: 2px;
+    --side: var(--sa-edge);
+    background: transparent;
+    color: var(--sa-text);
+    box-shadow:
+      inset 0 0 0 1.5px var(--sa-outline),
+      0 var(--lift) 0 var(--side);
+  }
+  @media (hover: hover) {
+    .sa-btn-soft:hover {
+      box-shadow:
+        inset 0 0 0 1.5px var(--sa-outline),
+        0 calc(var(--lift) + 1px) 0 var(--side);
+    }
+  }
+  .sa-btn-soft:active {
+    box-shadow:
+      inset 0 0 0 1.5px var(--sa-outline),
+      inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+  .sa-btn-sm {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 0.9375rem;
+  }
+  /* Disabled is flat: no side, no press. */
+  .sa-btn:disabled,
+  .sa-btn[aria-disabled="true"] {
+    background: var(--sa-line);
+    color: var(--sa-muted);
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+  }
+
+  /* A quiet action: accent words alone. */
+  .sa-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--sa-accent-text);
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .sa-quiet:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .sa-link {
+    color: var(--sa-accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  /* Round icon buttons press in. */
+  .sa-icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sa-surface);
+    color: var(--sa-text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 200ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .sa-icon-btn:active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .sa-icon-btn:disabled {
+    color: var(--sa-muted);
+    opacity: 0.5;
+    cursor: default;
+    transform: none;
+  }
+
+  /* Chips: one neutral style. A technology keeps its color only as its icon. */
+  .sa-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: var(--sa-line);
+    color: var(--sa-text);
+    text-decoration: none;
+  }
+  a.sa-chip:hover {
+    box-shadow: inset 0 0 0 1px var(--sa-outline);
+  }
+
+  /* A choice you can turn on: outline when off, pressed in when on. */
+  .sa-choice {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--sa-text);
+    box-shadow: inset 0 0 0 1.5px var(--sa-outline);
+    cursor: pointer;
+    transition: transform 200ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .sa-choice:active {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .sa-choice[aria-pressed="true"] {
+    background: var(--sa-line);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  /* The segmented pill: tabs whose chosen side is pressed in. */
+  .sa-seg {
+    display: inline-flex;
+    max-width: 100%;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 999px;
+    background: var(--sa-line);
+  }
+  .sa-seg > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--sa-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 200ms cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .sa-seg > button:active {
+    transform: scale(0.96);
+  }
+  .sa-seg > button[aria-selected="true"] {
+    background: var(--sa-surface);
+    color: var(--sa-text);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+  }
+  @media (max-width: 480px) {
+    .sa-seg > button {
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Fields */
+  .sa-field {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 0.9375rem;
+    background: var(--sa-surface);
+    color: var(--sa-text);
+    box-shadow: inset 0 0 0 1.5px var(--sa-outline);
+  }
+  .sa-field::placeholder {
+    color: var(--sa-muted);
+  }
+
+  /* A screenshot in a browser frame */
+  .sa-frame {
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 1px rgba(127, 127, 127, 0.25),
+      0 24px 48px var(--sa-shadow);
+  }
+}
+
+@keyframes sa-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sa-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-btn,
+  .sa-icon-btn,
+  .sa-choice,
+  .sa-seg > button {
+    transition: none;
   }
 }
 
@@ -30,8 +503,4 @@
     overflow: visible !important;
     transform: translateZ(0);
   }
-}
-
-body {
-  font-family: var(--font-handwriting), sans-serif;
 }

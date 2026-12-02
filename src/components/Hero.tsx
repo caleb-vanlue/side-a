@@ -2,13 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import {
-  FaGithub,
-  FaFileDownload,
-  FaEnvelope,
-  FaChevronLeft,
-  FaChevronRight,
-} from "react-icons/fa";
+import { FaGithub, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { SiLetterboxd } from "react-icons/si";
 import { Button } from "./ui";
 import { CONTACT } from "../lib/constants";
@@ -31,11 +25,21 @@ const PHOTOS = [
 
 const AUTO_ADVANCE_MS = 10000;
 
+/** The six pride stripes, small, for the Trevor Project link */
+function PrideFlag() {
+  const stripes = ["#FF4D4D", "#FF9933", "#FFD93D", "#3FCF6E", "#4D8DFF", "#A65BFF"];
+  return (
+    <svg width="22" height="15" viewBox="0 0 22 15" aria-hidden="true">
+      {stripes.map((color, i) => (
+        <rect key={color} y={i * 2.5} width="22" height="2.5" fill={color} />
+      ))}
+    </svg>
+  );
+}
+
 export default function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const yearsExperience = 4;
+  const [isPaused, setIsPaused] = useState(false);
 
   const goNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % PHOTOS.length);
@@ -46,36 +50,41 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    if (isHovered) return;
+    if (isPaused) return;
     const interval = setInterval(goNext, AUTO_ADVANCE_MS);
     return () => clearInterval(interval);
-  }, [isHovered, goNext]);
+  }, [isPaused, goNext]);
 
   return (
-    <div className="text-center mb-12">
-      <div className="mb-8 inline-block">
+    <section
+      aria-labelledby="hello"
+      className="grid items-center gap-10 pt-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-[72px] lg:pt-14"
+    >
+      {/* My photo as the record's label; the carousel flips through the crate */}
+      <div
+        className="flex flex-col items-center gap-4"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+      >
         <div
-          className="relative flex items-center gap-2 group"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          className="flex h-[280px] w-[280px] items-center justify-center rounded-full sm:h-[380px] sm:w-[380px]"
+          style={{
+            background:
+              "radial-gradient(circle at 30% 25%, rgba(255,255,255,.10), transparent 45%), repeating-radial-gradient(circle, #121315 0 2px, #1b1c1f 2px 3.5px)",
+            boxShadow: "0 0 0 1px var(--sa-edge), 0 30px 60px var(--sa-shadow)",
+          }}
         >
-          <button
-            onClick={goPrev}
-            className="p-1.5 rounded-full bg-black/30 text-white opacity-70 sm:opacity-0 sm:group-hover:opacity-70 hover:!opacity-100 transition-opacity duration-200 cursor-pointer"
-            aria-label="Previous photo"
-          >
-            <FaChevronLeft className="w-3 h-3" />
-          </button>
-
-          <div className="p-1 rounded-full bg-gradient-to-r from-navy-200/50 to-blue-200/50 backdrop-blur-sm">
-            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden border-4 border-white/70 shadow-lg hover:shadow-xl transition-all duration-300">
+          <div className="h-[54%] w-[54%] rounded-full bg-navy-800 p-1.5">
+            <div className="relative h-full w-full overflow-hidden rounded-full">
               {PHOTOS.map((src, i) => (
                 <Image
                   key={src}
                   src={src}
-                  alt="Caleb Van Lue"
+                  alt={i === currentIndex ? "Caleb Van Lue" : ""}
                   fill
-                  sizes="(max-width: 640px)"
+                  sizes="220px"
                   className={`object-cover transition-opacity duration-500 ${
                     i === currentIndex ? "opacity-100" : "opacity-0"
                   }`}
@@ -84,102 +93,64 @@ export default function Hero() {
               ))}
             </div>
           </div>
+        </div>
 
-          <button
-            onClick={goNext}
-            className="p-1.5 rounded-full bg-black/30 text-white opacity-70 sm:opacity-0 sm:group-hover:opacity-70 hover:!opacity-100 transition-opacity duration-200 cursor-pointer"
-            aria-label="Next photo"
-          >
-            <FaChevronRight className="w-3 h-3" />
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={goPrev} className="sa-icon-btn" aria-label="Previous photo">
+            <FaChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <span className="sa-kicker min-w-[88px] text-center text-ink" aria-live="polite">
+            A{currentIndex + 1} of {PHOTOS.length}
+          </span>
+          <button type="button" onClick={goNext} className="sa-icon-btn" aria-label="Next photo">
+            <FaChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-
-        <div className="flex justify-center gap-1.5 mt-3">
-          {PHOTOS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrentIndex(i)}
-              className={`w-1.5 h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                i === currentIndex
-                  ? "bg-gray-600 scale-125"
-                  : "bg-gray-300 hover:bg-gray-400"
-              }`}
-              aria-label={`Go to photo ${i + 1}`}
-            />
-          ))}
-        </div>
+        <p className="sa-aside text-center text-xl">flip through for my favorite people.</p>
       </div>
 
-      <div className="flex justify-center items-center gap-4 mb-8">
-        <a href="/doc/Caleb Van Lue.pdf" download className="inline-block">
-          <Button
-            variant="primary"
-            size="md"
-            className="inline-flex items-center gap-2 shadow-lg"
-          >
-            <FaFileDownload className="w-4 h-4" />
-            Resume
-          </Button>
-        </a>
-
-        <a
-          href={`mailto:${CONTACT.EMAIL}`}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/60 backdrop-blur-[2px] border border-white/30 text-gray-700 hover:text-navy-600 hover:bg-white/80 transition-all duration-200 shadow-lg"
-          aria-label="Email Contact"
-        >
-          <FaEnvelope className="w-5 h-5" />
-        </a>
-
-        <a
-          href={CONTACT.GITHUB}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/60 backdrop-blur-[2px] border border-white/30 text-gray-700 hover:text-navy-600 hover:bg-white/80 transition-all duration-200 shadow-lg"
-          aria-label="GitHub Profile"
-        >
-          <FaGithub className="w-5 h-5" />
-        </a>
-
-        <a
-          href={CONTACT.LETTERBOXD}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/60 backdrop-blur-[2px] border border-white/30 text-gray-700 hover:text-navy-600 hover:bg-white/80 transition-all duration-200 shadow-lg"
-          aria-label="Letterboxd Profile"
-        >
-          <SiLetterboxd className="w-5 h-5" />
-        </a>
-
-        <a
-          href="https://www.thetrevorproject.org"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/60 backdrop-blur-[2px] border border-white/30 text-gray-700 hover:text-navy-600 hover:bg-white/80 transition-all duration-200 shadow-lg"
-          aria-label="The Trevor Project"
-        >
-          🏳️‍🌈
-        </a>
-      </div>
-
-      <div
-        className="bg-white/50 backdrop-blur-[2px] p-6 rounded-lg inline-block border border-white/30"
-        style={{
-          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
-        }}
-      >
+      {/* A size container, so the name scales to its own column and always fits on one line */}
+      <div className="flex min-w-0 flex-col items-center gap-5 text-center [container-type:inline-size] lg:items-start lg:text-left">
+        <span className="sa-kicker">Software engineer in Fort Wayne, Indiana</span>
         <h1
-          className="text-4xl sm:text-5xl font-light text-gray-900 mb-4"
-          style={{
-            textShadow: "0 1px 3px rgba(255, 255, 255, 0.8)",
-          }}
+          id="hello"
+          className="sa-hand whitespace-nowrap text-[clamp(2.5rem,14.5cqi,5.75rem)] leading-none"
         >
           Caleb Van Lue
         </h1>
-        <p className="text-lg text-gray-700 max-w-2xl mx-auto">
-          Software Engineer & Technologist with {yearsExperience} years of
-          experience building web services, databases, and user interfaces.
+        <p className="max-w-[600px] text-lg leading-relaxed sm:text-xl">
+          I build web apps, the APIs and databases under them, and the occasional
+          device. I run Fifty Thirds, where I&rsquo;m making Fab.
         </p>
+        <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+          <Button
+            href="/doc/Caleb Van Lue.pdf"
+            download
+            icon={
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" />
+              </svg>
+            }
+          >
+            Resume
+          </Button>
+          <Button href={`mailto:${CONTACT.EMAIL}`} variant="soft">
+            Email me
+          </Button>
+          <span className="hidden h-7 w-px bg-line sm:block" aria-hidden="true" />
+          <div className="flex gap-3">
+            <a href={CONTACT.GITHUB} target="_blank" rel="noopener noreferrer" className="sa-icon-btn" aria-label="GitHub">
+              <FaGithub className="h-5 w-5" aria-hidden="true" />
+            </a>
+            <a href={CONTACT.LETTERBOXD} target="_blank" rel="noopener noreferrer" className="sa-icon-btn" aria-label="Letterboxd">
+              <SiLetterboxd className="h-5 w-5" aria-hidden="true" />
+            </a>
+            <a href="https://www.thetrevorproject.org" target="_blank" rel="noopener noreferrer" className="sa-icon-btn" aria-label="The Trevor Project">
+              <PrideFlag />
+            </a>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

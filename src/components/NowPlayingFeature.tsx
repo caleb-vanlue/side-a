@@ -14,6 +14,7 @@ import {
   thumbUrl,
 } from "../lib/nowPlaying";
 import { TechTag } from "./shared/TechTag";
+import Button from "./Button";
 
 // Now Playing's dashboard palette (now-playing repo, src/app/globals.css)
 const NP = {
@@ -219,7 +220,7 @@ function SessionRow({
               className="shrink-0 text-[11px] tabular-nums"
               style={{ color: NP.muted }}
             >
-              {playing ? "" : "Paused · "}
+              {playing ? "" : "Paused, "}
               {formatTime(position)} / {formatTime(session.duration)}
             </span>
           </div>
@@ -356,12 +357,9 @@ export default function NowPlayingFeature() {
   return (
     <article
       ref={cardRef}
-      className="group relative md:col-span-2 overflow-hidden rounded-lg border p-6 md:p-8 transition-all duration-300 hover:shadow-md"
+      className="np-room group relative overflow-hidden rounded-[20px] p-6 shadow-[inset_0_0_0_1px_var(--sa-edge)] md:p-11"
       style={{
         background: `linear-gradient(135deg, ${NP.ground} 0%, ${NP.groundEnd} 100%)`,
-        borderColor: NP.line,
-        color: NP.text,
-        boxShadow: "0 4px 20px rgba(0, 0, 0, 0.05)",
       }}
     >
       {/* Plex gold and Jellyfin blue, glowing in from opposite corners */}
@@ -413,28 +411,21 @@ export default function NowPlayingFeature() {
             Spotify for tracks.
           </p>
 
-          <div className="mb-5 flex flex-wrap gap-3">
-            <a
-              href={NOW_PLAYING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block rounded-full px-5 py-2 text-sm font-semibold transition-transform duration-150 hover:-translate-y-px active:translate-y-px"
-              style={{ background: SOURCE_COLORS.jellyfin, color: NP.ground }}
-            >
+          <div className="mb-5 flex flex-wrap gap-3.5">
+            <Button href={NOW_PLAYING_URL} target="_blank" rel="noopener noreferrer">
               Open the dashboard
-            </a>
-            <a
+            </Button>
+            <Button
               href={NOW_PLAYING_GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-full px-5 py-2 text-sm font-semibold transition-transform duration-150 hover:-translate-y-px active:translate-y-px"
-              style={{ color: NP.text, boxShadow: `inset 0 0 0 1.5px ${NP.line}` }}
+              variant="soft"
             >
               View the source
-            </a>
+            </Button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {TAGS.map((tag) => (
               <TechTag key={tag} technology={tag} />
             ))}
@@ -442,13 +433,7 @@ export default function NowPlayingFeature() {
         </div>
 
         {/* The live feed in a browser frame */}
-        <div
-          className="overflow-hidden rounded-xl"
-          style={{
-            background: NP.surface,
-            boxShadow: `0 0 0 1px ${NP.line}, 0 20px 40px rgba(0, 0, 0, 0.35)`,
-          }}
-        >
+        <div className="sa-frame" style={{ background: NP.surface }}>
           <div
             className="flex h-7 items-center gap-1.5 px-3 text-xs"
             style={{ color: NP.muted }}

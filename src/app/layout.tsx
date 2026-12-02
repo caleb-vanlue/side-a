@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { RecordPlayerProvider } from "../components/RecordPlayerContext";
 import Footer from "../components/Footer";
 import { Toaster } from "react-hot-toast";
+import { THEME_SCRIPT } from "../hooks/useTheme";
 
 const handwritingFont = localFont({
   src: "../../public/fonts/Myfont-Regular.otf",
@@ -11,8 +12,16 @@ const handwritingFont = localFont({
   display: "swap",
 });
 
+// Archivo, as on fiftythirds.com (SIL Open Font License, public/fonts/OFL-Archivo.txt)
+const archivo = localFont({
+  src: "../../public/fonts/archivo-latin.woff2",
+  variable: "--font-archivo",
+  weight: "100 900",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://calebvanlue.com'),
+  metadataBase: new URL("https://calebvanlue.com"),
   title: "Caleb Van Lue",
   description: "Software Engineer & Music Enthusiast",
   openGraph: {
@@ -33,26 +42,41 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#f7f2e4",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={`${handwritingFont.variable} antialiased`}>
+    <html
+      lang="en"
+      data-theme="day"
+      className={`${handwritingFont.variable} ${archivo.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets a chosen night before the first paint, so it never flashes day */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="antialiased">
         <RecordPlayerProvider>
           {children}
+          <Footer />
         </RecordPlayerProvider>
-        <Footer />
-        <Toaster 
+        <Toaster
           position="top-right"
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#355187',
-              color: '#ffffff',
-              fontWeight: '500',
+              background: "var(--sa-surface)",
+              color: "var(--sa-text)",
+              boxShadow: "inset 0 0 0 1px var(--sa-line), 0 12px 32px var(--sa-shadow)",
+              borderRadius: "20px",
+              fontWeight: 500,
             },
           }}
         />

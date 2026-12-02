@@ -1,20 +1,42 @@
 import { SortOption, SortOrder } from "./CollectionContext";
 
+interface SortConfig {
+  value: string;
+  label: string;
+  sort: SortOption;
+  order: SortOrder;
+}
+
 interface CollectionControlsProps {
   sortValue: string;
   pageSize: number;
   totalItems: number;
-  sortOptions: Array<{
-    value: string;
-    label: string;
-    sort: SortOption;
-    order: SortOrder;
-  }>;
+  sortOptions: SortConfig[];
   pageSizeOptions: number[];
   onSortChange: (sortValue: string) => void;
   onPageSizeChange: (size: number) => void;
 }
 
+const FIELD_LABELS: Partial<Record<SortOption, string>> = {
+  added: "Added",
+  artist: "Artist",
+  title: "Title",
+  year: "Year",
+  rating: "Rating",
+};
+
+const ORDER_WORDS: Record<SortOption, Record<SortOrder, string>> = {
+  added: { desc: "newest first", asc: "oldest first" },
+  artist: { asc: "A to Z", desc: "Z to A" },
+  title: { asc: "A to Z", desc: "Z to A" },
+  year: { desc: "newest first", asc: "oldest first" },
+  rating: { desc: "highest first", asc: "lowest first" },
+} as Record<SortOption, Record<SortOrder, string>>;
+
+/**
+ * Sort as chips, one per field. Pressing the chosen chip again flips its order,
+ * so every option the old dropdown had is still one or two presses away.
+ */
 export default function CollectionControls({
   sortValue,
   pageSize,
@@ -24,42 +46,73 @@ export default function CollectionControls({
   onSortChange,
   onPageSizeChange,
 }: CollectionControlsProps) {
-  return (
-    <div className="flex flex-col sm:flex-row gap-4 mb-6 items-start sm:items-center justify-between backdrop-blur-[2px] bg-white/50 p-4 rounded-lg border border-white/40 shadow-sm">
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Sort by:</label>
-          <select
-            value={sortValue}
-            onChange={(e) => onSortChange(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-gray-300/60 rounded-md bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 min-w-[200px] shadow-sm cursor-pointer"
-          >
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+  const current = sortOptions.find((option) => option.value === sortValue);
 
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Show:</label>
+  // One chip per field, in the options' order; its first option is its default order
+  const fields = sortOptions.reduce<SortConfig[]>((acc, option) => {
+    if (!acc.some((o) => o.sort === option.sort)) acc.push(option);
+    return acc;
+  }, []);
+
+  const press = (field: SortConfig) => {
+    if (current?.sort === field.sort) {
+      const flipped = sortOptions.find(
+        (o) => o.sort === field.sort && o.order !== current.order
+      );
+      if (flipped) onSortChange(flipped.value);
+    } else {
+      onSortChange(field.value);
+    }
+  };
+
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">
+        <span className="mr-1 text-sm text-muted">Sort</span>
+        {fields.map((field) => {
+          const isOn = current?.sort === field.sort;
+          const order = isOn ? current.order : field.order;
+          const words = ORDER_WORDS[field.sort]?.[order] ?? "";
+          return (
+            <button
+              key={field.sort}
+              type="button"
+              className="sa-choice gap-1.5"
+              aria-pressed={isOn}
+              aria-label={`${FIELD_LABELS[field.sort] ?? field.label}, ${words}`}
+              onClick={() => press(field)}
+            >
+              {FIELD_LABELS[field.sort] ?? field.label}
+              {isOn && (
+                <span aria-hidden="true" className="text-muted">
+                  {order === "asc" ? "↑" : "↓"}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-4">
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Show
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-3 py-1.5 text-sm border border-gray-300/60 rounded-md bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 shadow-sm cursor-pointer"
+            className="sa-field min-h-9 cursor-pointer pr-2 text-sm"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
-                {size} items
+                {size}
               </option>
             ))}
           </select>
-        </div>
-      </div>
-
-      <div className="text-sm text-gray-600 font-medium">
-        {totalItems.toLocaleString()} total items
+        </label>
+        {totalItems > 0 && (
+          <span className="text-sm tabular-nums text-muted">
+            {totalItems.toLocaleString()} records
+          </span>
+        )}
       </div>
     </div>
   );

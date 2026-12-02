@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import ReleaseGrid from "./ReleaseGrid";
+import Button from "./Button";
 import CollectionControls from "./CollectionControls";
 import { COLLECTION_SORT_OPTIONS, PAGE_SIZE_OPTIONS } from "./CollectionContext";
 import { fetchJson } from "@/lib/apiClient";
@@ -203,32 +204,32 @@ export default function SuggestionsTab() {
         
         <div className="mt-4">
           {!showSearch ? (
-            <button
-              onClick={() => setShowSearch(true)}
-              className="w-full sm:w-auto px-4 sm:px-6 py-3 bg-navy-600 text-white rounded-lg font-medium hover:bg-navy-700 transition-all duration-200 shadow-sm hover:shadow-md text-sm sm:text-base"
-            >
-              Suggest an Album
-            </button>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button onClick={() => setShowSearch(true)}>Suggest a record</Button>
+              <p className="sa-aside text-xl">I&rsquo;ll give it a spin.</p>
+            </div>
           ) : (
-            <div className="bg-white/60 backdrop-blur-sm p-4 sm:p-6 rounded-lg border border-white/40 shadow-sm">
+            <div className="sa-card p-4 sm:p-6">
               <form onSubmit={handleSearchSubmit} className="mb-4">
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search for an album to suggest..."
-                    className="flex-1 px-3 sm:px-4 py-2 border border-gray-300/60 rounded-md bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-navy-500 text-sm sm:text-base"
+                    placeholder="Album or artist"
+                    aria-label="Search Discogs for a record to suggest"
+                    className="sa-field flex-1 bg-ground"
                     autoFocus
                   />
                   <div className="flex gap-2 sm:gap-3">
-                    <button
+                    <Button
                       type="submit"
+                      size="sm"
                       disabled={searchLoading || !searchQuery.trim()}
-                      className="flex-1 sm:flex-none px-4 sm:px-6 py-2 bg-navy-600 text-white rounded-md font-medium hover:bg-navy-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200 text-sm sm:text-base"
+                      className="flex-1 sm:flex-none"
                     >
-                      {searchLoading ? "Searching..." : "Search"}
-                    </button>
+                      {searchLoading ? "Searching" : "Search"}
+                    </Button>
                     <button
                       type="button"
                       onClick={() => {
@@ -236,7 +237,7 @@ export default function SuggestionsTab() {
                         setSearchQuery("");
                         setSearchResults([]);
                       }}
-                      className="px-3 sm:px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors text-sm sm:text-base"
+                      className="sa-quiet px-3"
                     >
                       Cancel
                     </button>
@@ -245,7 +246,7 @@ export default function SuggestionsTab() {
               </form>
               
               {searchError && (
-                <div className="text-red-600 text-sm mb-4">{searchError}</div>
+                <p className="mb-4 text-sm">The search didn&rsquo;t work: {searchError}</p>
               )}
               
               {searchResults.length > 0 && (
@@ -253,35 +254,34 @@ export default function SuggestionsTab() {
                   {searchResults.map((result) => (
                     <div
                       key={result.id}
-                      className="flex items-start gap-3 sm:gap-4 p-3 bg-white/50 rounded-lg border border-white/30"
+                      className="flex items-start gap-3 rounded-xl bg-ground p-3 sm:gap-4"
                     >
                       <Image
                         src={result.thumb || "/record.png"}
                         alt={result.title}
                         width={64}
                         height={64}
-                        className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded flex-shrink-0"
+                        className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded-md flex-shrink-0"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = "/record.png";
                         }}
                       />
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-gray-900 text-sm sm:text-base line-clamp-2 leading-tight">
+                        <h4 className="font-semibold text-sm sm:text-base line-clamp-2 leading-tight">
                           {result.title}
                         </h4>
-                        <p className="text-xs sm:text-sm text-gray-600 line-clamp-1 mt-1">
+                        <p className="text-xs sm:text-sm text-muted line-clamp-1 mt-1">
                           {result.artists?.map(artist => artist.name).join(", ")}
                         </p>
-                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">{result.year}</p>
+                        <p className="text-xs sm:text-sm text-muted mt-0.5">{result.year}</p>
                       </div>
-                      <button
+                      <Button
+                        variant="soft"
+                        size="sm"
                         onClick={() => suggestRelease(result.id)}
                         disabled={suggestingId !== null}
-                        className={`px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all duration-200 flex-shrink-0 self-start mt-1 ${
-                          suggestingId !== null
-                            ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-                            : "bg-navy-600 text-white hover:bg-navy-700"
-                        }`}
+                        aria-label={`Suggest ${result.title}`}
+                        className="mt-1 flex-shrink-0 self-start"
                       >
                         {suggestingId !== null ? (
                           suggestingId === result.id ? (
@@ -307,7 +307,7 @@ export default function SuggestionsTab() {
                         ) : (
                           "Suggest"
                         )}
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>

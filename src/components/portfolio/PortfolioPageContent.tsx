@@ -3,30 +3,21 @@
 import { PageLayout } from "../layout";
 import {
   Hero,
-  WhatIDo,
   Experience,
-  Education,
   TechnicalSkills,
   FeaturedProjects,
-  AreasOfFocus,
-  SideProjects,
   ContactSection,
 } from "./index";
 
+/** Liner notes: hello, the work, the tracklist, what I work with, and say hi. */
 export default function PortfolioPageContent() {
   return (
-    <PageLayout containerClassName="max-w-4xl">
-      <div className="mt-16 sm:mt-8">
-        <Hero />
-        <WhatIDo />
-        <TechnicalSkills />
-        <Experience />
-        <Education />
-        <FeaturedProjects />
-        <AreasOfFocus />
-        <SideProjects />
-        <ContactSection />
-      </div>
+    <PageLayout>
+      <Hero />
+      <FeaturedProjects />
+      <Experience />
+      <TechnicalSkills />
+      <ContactSection />
     </PageLayout>
   );
 }

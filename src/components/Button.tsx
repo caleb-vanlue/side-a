@@ -1,73 +1,57 @@
 import React from "react";
 
-type ButtonVariant = "primary" | "secondary" | "tertiary" | "icon";
-type ButtonSize = "sm" | "md" | "lg";
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+interface ButtonOwnProps {
+  /** primary: the one main action (full lift). soft: everything else (soft lift). */
+  variant?: "primary" | "soft";
+  size?: "md" | "sm";
   icon?: React.ReactNode;
-  fullWidth?: boolean;
-  children?: React.ReactNode;
 }
 
+type ButtonProps = ButtonOwnProps &
+  (
+    | (React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined })
+    | (React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string })
+  );
+
+/** A button that presses like Fab's (globals.css, `.sa-btn`). Give it `href` for a link. */
 export default function Button({
   variant = "primary",
   size = "md",
   icon,
-  fullWidth = false,
   className = "",
   children,
-  ...props
+  ...rest
 }: ButtonProps) {
-  const baseStyles =
-    "rounded-lg transition-all duration-200 font-medium focus:outline-none cursor-pointer";
+  const classes = ["sa-btn", variant === "soft" && "sa-btn-soft", size === "sm" && "sa-btn-sm", className]
+    .filter(Boolean)
+    .join(" ");
 
-  const variantStyles = {
-    primary: "bg-navy-600 text-white hover:bg-navy-700 active:scale-95",
-    secondary:
-      "bg-zinc-800 bg-opacity-90 text-zinc-200 hover:bg-zinc-700 active:scale-95",
-    tertiary:
-      "bg-white/70 backdrop-blur-sm text-gray-700 hover:bg-white/90 active:scale-95 border border-white/40",
-    icon: "rounded-full bg-zinc-900 bg-opacity-90 text-zinc-200 hover:bg-zinc-800 active:scale-95",
-  };
+  const content = (
+    <>
+      {icon && (
+        <span className="inline-flex" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      {children}
+    </>
+  );
 
-  const sizeStyles = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2",
-    lg: "px-6 py-3",
-  };
-
-  const iconSizeStyles = {
-    sm: "w-8 h-8",
-    md: "w-12 h-12",
-    lg: "w-16 h-16",
-  };
-
-  const computedSizeStyles =
-    variant === "icon" ? iconSizeStyles[size] : sizeStyles[size];
+  if (rest.href !== undefined) {
+    return (
+      <a {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)} className={classes}>
+        {content}
+      </a>
+    );
+  }
 
   return (
     <button
-      className={`
-        ${baseStyles}
-        ${variantStyles[variant]}
-        ${computedSizeStyles}
-        ${fullWidth ? "w-full" : ""}
-        ${className}
-      `}
-      {...props}
+      type="button"
+      {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+      className={classes}
     >
-      {variant === "icon" ? (
-        <div className="flex items-center justify-center">
-          {icon || children}
-        </div>
-      ) : (
-        <>
-          {icon && <span className="mr-2">{icon}</span>}
-          {children}
-        </>
-      )}
+      {content}
     </button>
   );
 }

@@ -16,7 +16,7 @@ const HOLE_RING_RADIUS = 6.5;
 
 // Title block in the lower half: widest a line may get, and where it starts
 const TITLE_MAX_WIDTH = 60;
-const TITLE_TOP_Y = 63.5;
+const TITLE_TOP_Y = 65;
 const TITLE_MAX_SIZE_SINGLE = 6.5;
 const TITLE_MAX_SIZE_DOUBLE = 5.6;
 const TITLE_MIN_SIZE = 3.5;
@@ -110,8 +110,9 @@ const VinylLabel = React.memo(() => {
           <clipPath id="label-clip">
             <circle cx="50" cy="50" r="50" />
           </clipPath>
-          {/* Left to right over the top, so the signature reads upright */}
-          <path id="label-top-arc" d="M 12,50 A 38,38 0 0,1 88,50" />
+          {/* Left to right over the top, so the signature reads upright. r=35.5 keeps
+              its tallest letters 3 inside the printed rings. */}
+          <path id="label-top-arc" d="M 14.5,50 A 35.5,35.5 0 0,1 85.5,50" />
           {/* Left to right under the bottom, glyphs facing the centre */}
           <path id="label-bottom-arc" d="M 9,50 A 41,41 0 0,0 91,50" />
         </defs>
@@ -168,7 +169,7 @@ const VinylLabel = React.memo(() => {
         {/* Upper half: signature and side */}
         <text
           fill={INK}
-          style={{ fontFamily: SIGNATURE_FONT, fontSize: "8px" }}
+          style={{ fontFamily: SIGNATURE_FONT, fontSize: "7.6px" }}
         >
           <textPath
             href="#label-top-arc"
@@ -197,22 +198,22 @@ const VinylLabel = React.memo(() => {
           strokeWidth="0.3"
         />
 
-        {/* Centre band, flanking the spindle hole */}
+        {/* Centre band, flanking the spindle hole, mirrored so both sides keep the same room */}
         <g
           fill={INK}
           fillOpacity="0.85"
-          style={{ fontSize: "3.6px", fontWeight: 500, letterSpacing: "0.6px" }}
+          style={{ fontSize: "3.3px", fontWeight: 500, letterSpacing: "0.45px" }}
         >
-          <text x="27" y="50" textAnchor="end" dominantBaseline="central">
+          <text x="30" y="50" textAnchor="end" dominantBaseline="central">
             33⅓
           </text>
-          <text x="73" y="50" textAnchor="start" dominantBaseline="central">
+          <text x="70" y="50" textAnchor="start" dominantBaseline="central">
             STEREO
           </text>
         </g>
         <g stroke={INK} strokeOpacity="0.4" strokeWidth="0.25">
-          <line x1="30" y1="50" x2="41.5" y2="50" />
-          <line x1="58.5" y1="50" x2="70" y2="50" />
+          <line x1="32.5" y1="50" x2="41.5" y2="50" />
+          <line x1="58.5" y1="50" x2="67.5" y2="50" />
         </g>
 
         {/* Lower half: current track */}
@@ -226,7 +227,7 @@ const VinylLabel = React.memo(() => {
           >
             <text
               x="50"
-              y="59"
+              y="62"
               textAnchor="middle"
               fill={INK}
               fillOpacity="0.75"
@@ -257,11 +258,11 @@ const VinylLabel = React.memo(() => {
           </motion.g>
         </AnimatePresence>
 
-        {/* Rim text */}
+        {/* Rim text, small enough to stay in the lower third, clear of the band */}
         <text
           fill={INK}
           fillOpacity="0.65"
-          style={{ fontSize: "2.8px", letterSpacing: "0.5px" }}
+          style={{ fontSize: "2.5px", letterSpacing: "0.35px" }}
         >
           <textPath
             href="#label-bottom-arc"

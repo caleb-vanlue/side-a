@@ -1,226 +1,151 @@
+import { IconType } from "react-icons";
+import {
+  SiDocker,
+  SiExpo,
+  SiNestjs,
+  SiPostgresql,
+  SiReact,
+  SiTypescript,
+} from "react-icons/si";
 import { Section } from "./shared/Section";
 import { SectionTitle } from "./shared/SectionTitle";
-import { TechBadge } from "./shared/TechBadge";
-import {
-  SiNextdotjs,
-  SiNestjs,
-  SiTypescript,
-  SiPostgresql,
-  SiGooglecloud,
-  SiRailway,
-  SiDocker,
-  SiTailwindcss,
-  SiLinux,
-  SiNginx,
-  SiApachekafka,
-  SiReact,
-  SiVuedotjs,
-  SiGraphql,
-  SiVite,
-  SiPython,
-  SiClaude,
-  SiSupabase,
-  SiCplusplus,
-  SiEspressif,
-  SiCmake,
-  SiGithubactions,
-} from "react-icons/si";
+
+interface Strength {
+  name: string;
+  icon: IconType;
+  /** The brand's own color, for its icon only */
+  color: string;
+  /** Where I've used it, most telling first */
+  where: string[];
+}
+
+// The few I'd lead with, each with where it was used. Skills from private repos show the
+// technology only, never the project (docs/adr/0001-the-design-pass.md).
+const STRENGTHS: Strength[] = [
+  {
+    name: "TypeScript",
+    icon: SiTypescript,
+    color: "#3178c6",
+    where: [
+      "Fab, on the web, iPhone and Android",
+      "Now Playing and the Discogs API",
+      "This site",
+    ],
+  },
+  {
+    name: "React and Next.js",
+    icon: SiReact,
+    color: "#61dafb",
+    where: [
+      "Fab on the web",
+      "Now Playing's live dashboard",
+      "Client apps at The Ferguson Agency",
+    ],
+  },
+  {
+    name: "NestJS and REST APIs",
+    icon: SiNestjs,
+    color: "#e0234e",
+    where: [
+      "About 15 APIs for Sweetwater's warehouses",
+      "The Discogs Collection API",
+      "GraphQL services at The Ferguson Agency",
+    ],
+  },
+  {
+    name: "PostgreSQL and PostGIS",
+    icon: SiPostgresql,
+    color: "#6d9ad0",
+    where: [
+      "Fab's places, events and maps",
+      "Query tuning across Sweetwater's logistics",
+      "The Discogs API's nightly cache",
+    ],
+  },
+  {
+    name: "Expo and React Native",
+    icon: SiExpo,
+    color: "currentColor",
+    where: [
+      "Fab for iPhone and Android, from one codebase",
+      "Groove Jockey's companion app",
+      "Before that, SwiftUI and Jetpack Compose at Sweetwater",
+    ],
+  },
+  {
+    name: "Docker and Linux",
+    icon: SiDocker,
+    color: "#2496ed",
+    where: [
+      "Now Playing, self-hosted",
+      "Fab's servers and staging",
+      "My homelab: TrueNAS, Plex, Jellyfin and Immich",
+    ],
+  },
+];
+
+const ALSO = [
+  { area: "Web", list: "Astro, Vue.js, Tailwind CSS, Framer Motion, MapLibre" },
+  { area: "Mobile", list: "Swift and Kotlin native modules, Live Activities, in-app purchase" },
+  {
+    area: "Backend and data",
+    list: "C# and ASP.NET, GraphQL, Supabase, Deno, MongoDB, Apache Kafka, Stripe, passkeys",
+  },
+  { area: "Devices", list: "C++ on ESP32, FreeRTOS, Bluetooth LE" },
+  {
+    area: "Infrastructure",
+    list: "Railway, Cloudflare, Google Cloud, AWS, GitHub Actions, TrueNAS",
+  },
+  { area: "Testing and tools", list: "Vitest, Playwright, Jest, Claude Code" },
+];
 
 export default function TechnicalSkills() {
-  const developmentTech = [
-    {
-      name: "Next.js",
-      icon: SiNextdotjs,
-      url: "https://nextjs.org",
-    },
-    {
-      name: "React",
-      icon: SiReact,
-      url: "https://reactjs.org",
-    },
-    {
-      name: "Vue.js",
-      icon: SiVuedotjs,
-      url: "https://vuejs.org",
-    },
-    {
-      name: "TypeScript",
-      icon: SiTypescript,
-      url: "https://www.typescriptlang.org",
-    },
-    {
-      name: "Tailwind CSS",
-      icon: SiTailwindcss,
-      url: "https://tailwindcss.com/",
-    },
-    {
-      name: "Vite",
-      icon: SiVite,
-      url: "https://vite.dev",
-    },
-    {
-      name: "Python",
-      icon: SiPython,
-      url: "https://www.python.org",
-    },
-    {
-      name: "Claude Code",
-      icon: SiClaude,
-      url: "https://claude.com/product/claude-code",
-    },
-  ];
-
-  const backendTech = [
-    {
-      name: "NestJS",
-      icon: SiNestjs,
-      url: "https://nestjs.com",
-    },
-    {
-      name: "PostgreSQL",
-      icon: SiPostgresql,
-      url: "https://www.postgresql.org",
-    },
-    {
-      name: "Supabase",
-      icon: SiSupabase,
-      url: "https://supabase.com",
-    },
-    {
-      name: "GraphQL",
-      icon: SiGraphql,
-      url: "https://graphql.org",
-    },
-    {
-      name: "Apache Kafka",
-      icon: SiApachekafka,
-      url: "https://kafka.apache.org",
-    },
-  ];
-
-  const embeddedTech = [
-    {
-      name: "C++",
-      icon: SiCplusplus,
-      url: "https://isocpp.org",
-    },
-    {
-      name: "ESP32 / ESP-IDF",
-      icon: SiEspressif,
-      url: "https://www.espressif.com/en/products/sdks/esp-idf",
-    },
-    {
-      name: "CMake",
-      icon: SiCmake,
-      url: "https://cmake.org",
-    },
-  ];
-
-  const infrastructureTech = [
-    {
-      name: "Docker",
-      icon: SiDocker,
-      url: "https://www.docker.com",
-    },
-    {
-      name: "Linux",
-      icon: SiLinux,
-      url: "https://www.linux.org",
-    },
-    {
-      name: "Nginx",
-      icon: SiNginx,
-      url: "https://nginxproxymanager.com",
-    },
-    {
-      name: "Google Cloud",
-      icon: SiGooglecloud,
-      url: "https://cloud.google.com",
-    },
-    {
-      name: "Railway",
-      icon: SiRailway,
-      url: "https://railway.app",
-    },
-    {
-      name: "GitHub Actions",
-      icon: SiGithubactions,
-      url: "https://github.com/features/actions",
-    },
-  ];
-
   return (
-    <Section>
-      <SectionTitle>Technical Skills</SectionTitle>
-      <div
-        className="space-y-6 bg-white/50 backdrop-blur-[2px] p-6 rounded-lg border border-white/30"
-        style={{
-          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.05)",
-        }}
+    <Section labelledBy="skills">
+      <SectionTitle
+        id="skills"
+        kicker="Credits"
+        aside={<p className="sa-aside">the ones I&rsquo;d bet a deadline on.</p>}
       >
-        <div>
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Development
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {developmentTech.map((tech) => (
-              <TechBadge
-                key={tech.name}
-                name={tech.name}
-                icon={tech.icon}
-                url={tech.url}
-              />
-            ))}
-          </div>
-        </div>
+        What I work with
+      </SectionTitle>
 
-        <div>
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Backend & Data
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {backendTech.map((tech) => (
-              <TechBadge
-                key={tech.name}
-                name={tech.name}
-                icon={tech.icon}
-                url={tech.url}
-              />
-            ))}
-          </div>
-        </div>
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {STRENGTHS.map(({ name, icon: Icon, color, where }) => (
+          <li key={name} className="sa-card flex flex-col gap-3.5 p-[26px]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-line">
+                <Icon className="h-[18px] w-[18px]" style={{ color }} aria-hidden="true" />
+              </span>
+              <h3 className="text-[22px] font-extrabold leading-tight tracking-tight">{name}</h3>
+            </div>
+            <ul className="flex flex-col gap-1.5 text-[15px] leading-snug">
+              {where.map((line) => (
+                <li key={line} className="flex gap-2.5">
+                  <span className="text-accent" aria-hidden="true">
+                    →
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
 
-        <div>
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Embedded Systems
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {embeddedTech.map((tech) => (
-              <TechBadge
-                key={tech.name}
-                name={tech.name}
-                icon={tech.icon}
-                url={tech.url}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Infrastructure & DevOps
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {infrastructureTech.map((tech) => (
-              <TechBadge
-                key={tech.name}
-                name={tech.name}
-                icon={tech.icon}
-                url={tech.url}
-              />
-            ))}
-          </div>
-        </div>
+      <div className="mt-9">
+        <h3 className="sa-kicker mb-2 text-ink">Also worked with</h3>
+        <dl>
+          {ALSO.map(({ area, list }) => (
+            <div
+              key={area}
+              className="grid gap-1 border-t border-line py-2.5 text-[15px] leading-normal sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6"
+            >
+              <dt className="text-muted">{area}</dt>
+              <dd>{list}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Section>
   );

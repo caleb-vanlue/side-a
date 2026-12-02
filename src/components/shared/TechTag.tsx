@@ -1,23 +1,16 @@
-import { getTechColor, getTechUrl } from "./techColors";
+import { getTechUrl } from "./techColors";
 
+/** One neutral chip for every technology; it links to the tool's site when there is one. */
 export const TechTag = ({ technology }: { technology: string }) => {
   const url = getTechUrl(technology);
-  const className = `px-2 py-1 text-xs rounded-full transition-opacity duration-200 ${getTechColor(
-    technology
-  )}`;
 
   if (url) {
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`${className} hover:opacity-80 cursor-pointer`}
-      >
+      <a href={url} target="_blank" rel="noopener noreferrer" className="sa-chip">
         {technology}
       </a>
     );
   }
 
-  return <span className={className}>{technology}</span>;
+  return <span className="sa-chip">{technology}</span>;
 };

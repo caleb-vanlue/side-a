@@ -332,8 +332,11 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     await fetchWantlist();
   }, [fetchWantlist]);
 
+  // Discogs numbers artists who share a name ("EDEN (86)"); the number is for Discogs, not people
   const formatArtists = (artists: Artist[]) => {
-    return artists.map((artist) => artist.name || artist.anv).join(", ");
+    return artists
+      .map((artist) => (artist.name || artist.anv || "").replace(/\s\(\d+\)$/, ""))
+      .join(", ");
   };
 
   const getVinylColor = (formats: BasicInformation["formats"]) => {

@@ -69,7 +69,7 @@ const VinylGrooves = React.memo(() => {
       <defs>
         <path
           id="run-out-arc"
-          d={`M 100,${100 + 41} A 41,41 0 1,1 100.01,${100 + 41}`}
+          d={`M 100,${100 + 39.8} A 39.8,39.8 0 1,1 100.01,${100 + 39.8}`}
         />
       </defs>
 
@@ -135,7 +135,7 @@ const VinylGrooves = React.memo(() => {
         strokeWidth="0.3"
       />
 
-      {/* Hand-etched matrix number, like a real pressing */}
+      {/* Hand-etched matrix number, like a real pressing, centred in the dead wax */}
       <text
         fill="#3a3a3a"
         style={{ fontSize: "2.2px", letterSpacing: "0.4px" }}

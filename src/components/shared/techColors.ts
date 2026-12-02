@@ -1,67 +1,5 @@
-export const TECH_COLORS = {
-  // Frontend Frameworks & Libraries
-  "Next.js": "bg-blue-100 text-blue-700",
-  "Vue.js": "bg-green-100 text-green-700",
-  React: "bg-cyan-100 text-cyan-700",
-  SwiftUI: "bg-orange-100 text-orange-700",
-  "Jetpack Compose": "bg-lime-100 text-lime-700",
-  Expo: "bg-zinc-100 text-zinc-700",
-  "React Native": "bg-sky-100 text-sky-700",
-  MapLibre: "bg-indigo-100 text-indigo-700",
-
-  // Styling
-  "Tailwind CSS": "bg-teal-100 text-teal-700",
-
-  // Backend Frameworks
-  NestJS: "bg-red-100 text-red-700",
-  "ASP.NET": "bg-purple-100 text-purple-700",
-
-  // Languages
-  TypeScript: "bg-indigo-100 text-indigo-700",
-  "C#": "bg-violet-100 text-violet-700",
-  Kotlin: "bg-purple-100 text-purple-700",
-  "C++": "bg-blue-100 text-blue-700",
-  Python: "bg-yellow-100 text-yellow-700",
-
-  // Databases
-  PostgreSQL: "bg-sky-100 text-sky-700",
-  PostGIS: "bg-cyan-100 text-cyan-700",
-  Supabase: "bg-emerald-100 text-emerald-700",
-  MongoDB: "bg-green-100 text-green-700",
-
-  // APIs & Services
-  GraphQL: "bg-pink-100 text-pink-700",
-  OpenAPI: "bg-amber-100 text-amber-700",
-  "Spotify Web API": "bg-emerald-100 text-emerald-700",
-  WebSockets: "bg-rose-100 text-rose-700",
-  SSE: "bg-lime-100 text-lime-700",
-
-  // Infrastructure & Deployment
-  Railway: "bg-slate-100 text-slate-700",
-  Vercel: "bg-zinc-100 text-zinc-700",
-  "Google Cloud": "bg-yellow-100 text-yellow-700",
-  Docker: "bg-blue-100 text-blue-700",
-  TrueNAS: "bg-cyan-100 text-cyan-700",
-  Cloudflare: "bg-orange-100 text-orange-700",
-  Linux: "bg-amber-100 text-amber-700",
-
-  // CMS & Tools
-  WordPress: "bg-blue-100 text-blue-700",
-  "Apache Kafka": "bg-orange-100 text-orange-700",
-  TypeORM: "bg-green-100 text-green-700",
-  "Drizzle ORM": "bg-lime-100 text-lime-700",
-  Playwright: "bg-emerald-100 text-emerald-700",
-  Vitest: "bg-yellow-100 text-yellow-700",
-  "Plex Media Server": "bg-purple-100 text-purple-700",
-  Jellyfin: "bg-fuchsia-100 text-fuchsia-700",
-  "Nginx Proxy Manager": "bg-green-100 text-green-700",
-  Immich: "bg-blue-100 text-blue-700",
-  Frigate: "bg-teal-100 text-teal-700",
-  "Pi-hole": "bg-red-100 text-red-700",
-  "ESP32 / ESP-IDF": "bg-red-100 text-red-700",
-  "Claude Code": "bg-orange-100 text-orange-700",
-} as const;
-
+// Each technology's own site, for the chips that link to it. Tags no longer carry a color
+// of their own (docs/adr/0001-the-design-pass.md): every chip is the same neutral pill.
 export const TECH_URLS = {
   // Frontend Frameworks & Libraries
   "Next.js": "https://nextjs.org",
@@ -90,7 +28,6 @@ export const TECH_URLS = {
   // Databases
   PostgreSQL: "https://www.postgresql.org",
   PostGIS: "https://postgis.net",
-  Supabase: "https://supabase.com",
   MongoDB: "https://www.mongodb.com",
 
   // APIs & Services
@@ -117,6 +54,10 @@ export const TECH_URLS = {
   Playwright: "https://playwright.dev",
   Vitest: "https://vitest.dev",
   "Plex Media Server": "https://www.plex.tv",
+  Stripe: "https://stripe.com",
+  Passkeys: "https://passkeys.dev",
+  Astro: "https://astro.build",
+  Supabase: "https://supabase.com",
   Jellyfin: "https://jellyfin.org",
   "Nginx Proxy Manager": "https://nginxproxymanager.com",
   Immich: "https://immich.app",
@@ -125,31 +66,6 @@ export const TECH_URLS = {
   "ESP32 / ESP-IDF": "https://www.espressif.com/en/products/sdks/esp-idf",
   "Claude Code": "https://claude.com/product/claude-code",
 } as const;
-
-const FALLBACK_COLORS = [
-  "bg-rose-100 text-rose-700",
-  "bg-fuchsia-100 text-fuchsia-700",
-  "bg-emerald-100 text-emerald-700",
-  "bg-teal-100 text-teal-700",
-  "bg-cyan-100 text-cyan-700",
-  "bg-sky-100 text-sky-700",
-  "bg-indigo-100 text-indigo-700",
-  "bg-violet-100 text-violet-700",
-];
-
-export function getTechColor(technology: string): string {
-  if (technology in TECH_COLORS) {
-    return TECH_COLORS[technology as keyof typeof TECH_COLORS];
-  }
-
-  const hash = technology.split("").reduce((a, b) => {
-    a = (a << 5) - a + b.charCodeAt(0);
-    return a & a;
-  }, 0);
-
-  const colorIndex = Math.abs(hash) % FALLBACK_COLORS.length;
-  return FALLBACK_COLORS[colorIndex];
-}
 
 export function getTechUrl(technology: string): string | undefined {
   return TECH_URLS[technology as keyof typeof TECH_URLS];

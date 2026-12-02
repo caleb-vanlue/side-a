@@ -1,6 +1,5 @@
 "use client";
 
-import { FaPlay, FaStop, FaVolumeUp } from "react-icons/fa";
 import { useRecordPlayer } from "./RecordPlayerContext";
 
 interface PlayerControlsProps {
@@ -8,74 +7,62 @@ interface PlayerControlsProps {
   onStop: () => void;
   canStart: boolean;
   canStop: boolean;
-  isPlaying: boolean;
 }
 
+/** The deck: Play on a full lift, Stop on a soft one, and the volume. */
 export default function PlayerControls({
   onStart,
   onStop,
   canStart,
   canStop,
-  isPlaying,
 }: PlayerControlsProps) {
   const { volume, setVolume } = useRecordPlayer();
 
   return (
     <div
       data-record-player
-      className="fixed bottom-6 left-4 lg:left-auto lg:right-6 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 z-50">
-      <div className="flex flex-row lg:flex-col items-center gap-4 p-3 bg-black/80 backdrop-blur-md rounded-2xl border border-white/10 shadow-2xl">
+      className="fixed bottom-6 left-4 z-50 lg:bottom-auto lg:left-auto lg:right-6 lg:top-1/2 lg:-translate-y-1/2"
+    >
+      <div className="flex flex-row items-center gap-3 rounded-[20px] bg-surface p-2.5 shadow-[inset_0_0_0_1px_var(--sa-line)] lg:flex-col lg:gap-4 lg:px-3 lg:py-3.5">
         <button
+          type="button"
           onClick={onStart}
           disabled={!canStart}
-          className={`
-            group relative w-14 h-14 rounded-full transition-all duration-300 ease-out
-            ${
-              !canStart
-                ? "bg-gray-600 cursor-not-allowed opacity-60"
-                : "bg-gradient-to-br from-navy-500 to-navy-600 hover:from-navy-400 hover:to-navy-500 hover:scale-110 hover:shadow-lg hover:shadow-navy-500/25 active:scale-95"
-            }
-          `}
-          aria-label={canStart ? "Start playback" : "Currently playing"}
+          className="sa-btn h-14 w-14 p-0"
+          aria-label="Play"
         >
-          <div className="absolute inset-0 rounded-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <FaPlay
-            className={`w-5 h-5 absolute top-1/2 left-1/2 transform -translate-x-[45%] -translate-y-1/2 transition-all duration-300 ${
-              !canStart
-                ? "text-gray-400"
-                : "text-white group-hover:scale-110"
-            }`}
-          />
-          {isPlaying && (
-            <div className="absolute inset-0 rounded-full bg-navy-500/20 animate-pulse" />
-          )}
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.5v13l11-6.5z" />
+          </svg>
         </button>
 
         <button
+          type="button"
           onClick={onStop}
           disabled={!canStop}
-          className={`
-            group relative w-14 h-14 rounded-full transition-all duration-300 ease-out
-            ${
-              !canStop
-                ? "bg-gray-600 cursor-not-allowed opacity-60"
-                : "bg-gradient-to-br from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 hover:scale-110 hover:shadow-lg hover:shadow-red-500/25 active:scale-95"
-            }
-          `}
-          aria-label={canStop ? "Stop playback" : "Nothing playing"}
+          className="sa-btn sa-btn-soft h-14 w-14 p-0"
+          aria-label="Stop"
         >
-          <div className="absolute inset-0 rounded-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <FaStop
-            className={`w-5 h-5 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-              !canStop
-                ? "text-gray-400"
-                : "text-white group-hover:scale-110"
-            }`}
-          />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="5" width="14" height="14" rx="2.5" />
+          </svg>
         </button>
 
-        <div className="hidden lg:flex flex-col items-center gap-1.5 py-1">
-          <FaVolumeUp className="text-gray-400 w-3 h-3 flex-shrink-0" />
+        <label className="hidden flex-col items-center gap-2 py-1 lg:flex">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--sa-muted)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9v6h4l5 4V5L8 9z" />
+            <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <span className="sr-only">Volume</span>
           <input
             type="range"
             min="0"
@@ -83,10 +70,9 @@ export default function PlayerControls({
             step="0.05"
             value={volume}
             onChange={(e) => setVolume(parseFloat(e.target.value))}
-            className="w-8 [writing-mode:vertical-lr] [direction:rtl] accent-navy-500 cursor-pointer"
-            aria-label="Volume"
+            className="h-24 w-6 cursor-pointer accent-[var(--sa-accent)] [direction:rtl] [writing-mode:vertical-lr]"
           />
-        </div>
+        </label>
       </div>
     </div>
   );

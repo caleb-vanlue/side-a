@@ -1,44 +1,50 @@
-import { ContentSection } from "./shared";
-import { Button } from "./ui";
+import { FaEnvelope, FaGithub } from "react-icons/fa";
+import Button from "./Button";
 import { CONTACT } from "../lib/constants";
 
+/** Say hi: one short invitation in place of the old side-projects and contact blocks. */
 export default function ContactSection() {
   return (
-    <ContentSection className="text-center bg-white/50">
-      <h2
-        className="text-2xl font-light text-gray-900 mb-4"
-        style={{
-          textShadow: "0 1px 2px rgba(255, 255, 255, 0.8)",
-        }}
-      >
-        Let&apos;s Build Something Cool
-      </h2>
-      <p className="text-gray-700 mb-6">
-        Have an interesting project idea or want to collaborate on something
-        fun?
-      </p>
-      <a href={`mailto:${CONTACT.EMAIL}`}>
+    <section
+      aria-labelledby="say-hi"
+      className="sa-card mt-[72px] mb-16 grid items-center gap-8 p-8 sm:p-14 lg:mt-32 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10"
+    >
+      <div className="flex flex-col gap-3.5">
+        <h2 id="say-hi" className="sa-hand text-[56px] leading-none sm:text-[72px]">
+          Say hi.
+        </h2>
+        <p className="max-w-[620px] text-lg leading-relaxed sm:text-xl">
+          A side project, something to build together, or a record I should hear.
+          I read everything.
+        </p>
+        <p className="text-[15px] text-muted">
+          Hiring, or need it built for a business? That&rsquo;s{" "}
+          <a href="https://fiftythirds.com" target="_blank" rel="noopener noreferrer" className="sa-link">
+            Fifty Thirds
+          </a>
+          .
+        </p>
+      </div>
+      {/* The main action, and GitHub on a soft lift beneath it, the same width */}
+      <div className="flex flex-col gap-4 sm:flex-row lg:w-52 lg:flex-col">
         <Button
-          variant="primary"
-          size="lg"
-          className="inline-flex items-center gap-2 shadow-lg cursor-pointer"
+          href={`mailto:${CONTACT.EMAIL}`}
+          className="w-full"
+          icon={<FaEnvelope className="h-[17px] w-[17px]" />}
         >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 8l7.89 4.542a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-            />
-          </svg>
-          Let&apos;s Chat
+          Email me
         </Button>
-      </a>
-    </ContentSection>
+        <Button
+          href={CONTACT.GITHUB}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="soft"
+          className="w-full"
+          icon={<FaGithub className="h-[18px] w-[18px]" />}
+        >
+          GitHub
+        </Button>
+      </div>
+    </section>
   );
 }
