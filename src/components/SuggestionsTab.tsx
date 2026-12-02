@@ -66,7 +66,7 @@ export default function SuggestionsTab() {
   const [totalPages, setTotalPages] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [totalItems, setTotalItems] = useState(0);
-  const [sortValue, setSortValue] = useState("added");
+  const [sortValue, setSortValue] = useState("added_desc");
   
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -82,7 +82,9 @@ export default function SuggestionsTab() {
     try {
       const offset = (page - 1) * pageSize;
       const sortOption = COLLECTION_SORT_OPTIONS.find(opt => opt.value === sortValue);
-      const sortBy = mapSortField(sortValue);
+      // Map the option's field ("artist"), not its value ("artist_asc"), or every sort but
+      // date added falls back to date added.
+      const sortBy = mapSortField(sortOption?.sort ?? "added");
       // Flip sort order for year sorting to match expected behavior
       const sortOrder = sortOption?.sort === "year" 
         ? (sortOption.order === "desc" ? "asc" : "desc")
