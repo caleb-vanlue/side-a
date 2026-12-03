@@ -9,28 +9,39 @@ import React, {
   useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   animate,
   useMotionValue,
-  useMotionValueEvent,
   type AnimationPlaybackControls,
   type MotionValue,
 } from "framer-motion";
 import Granim from "granim";
-import { VINYL_CONSTANTS } from "../lib/constants";
+import {
+  ARM_REST_ANGLE,
+  angleForSideTime,
+  needleDrop,
+  radiusForAngle,
+} from "../lib/recordGeometry";
 import {
   initialPlayerState,
-  isNeedleDown,
   playerReducer,
   selectCanStart,
   selectCanStop,
+  selectHasTrack,
   selectIsPlaying,
-  selectIsSpinning,
+  selectMotorOn,
   type PlayerMode,
 } from "../lib/recordPlayerMachine";
-import useTrackPlayback from "../hooks/useTrackPlayback";
+import {
+  getAudioEngine,
+  type EngineSnapshot,
+  type EngineStatus,
+} from "../lib/audio/AudioEngine";
+import { SIDE_DURATION, toSidePosition, toSideTime } from "../lib/tracks";
 import useTheme from "../hooks/useTheme";
+import PlayerDebug from "./PlayerDebug";
 
 // Each theme's ground (globals.css, --sa-ground), where the gradient rests and starts from
 const IDLE_GROUND = {
@@ -72,21 +83,99 @@ const ARM_SPRING = {
   restSpeed: 0.05,
 } as const;
 
+// The needle counts as down once the glide is this close to the groove; the
+// last fraction of a degree eases into the audio's position instead.
+const LANDING_TOLERANCE_DEG = 0.6;
+// Time constant for easing the arm onto the audio's position after landing
+const ARM_FOLLOW_EASE_MS = 120;
+// Pressing play this close to the end of the side starts it over
+const SIDE_END_MARGIN_S = 1;
+
+// The record stops turning while the audio isn't actually sounding
+const SILENT_STATUSES: EngineStatus[] = ["blocked", "buffering", "interrupted", "failed"];
+const SOUNDING_STATUSES: EngineStatus[] = ["loading", "playing", "buffering"];
+
+const SERVER_ENGINE_SNAPSHOT: EngineSnapshot = { status: "idle", trackIndex: 0 };
+const subscribeToEngine = (listener: () => void) => getAudioEngine().subscribe(listener);
+const getEngineSnapshot = () => getAudioEngine().getSnapshot();
+const getServerEngineSnapshot = () => SERVER_ENGINE_SNAPSHOT;
+
+const isPageHidden = () => document.visibilityState === "hidden";
+
+/** Where pressing play picks up: where the needle was lifted, or the top of the side. */
+function resumeSideTime() {
+  const sideTime = toSideTime(getAudioEngine().position());
+  return sideTime >= SIDE_DURATION - SIDE_END_MARGIN_S ? 0 : sideTime;
+}
+
+/**
+ * Glides the arm to an angle, or puts it there at once while the page is
+ * hidden: animation frames don't run in a background tab, so a glide would
+ * never finish and the music behind it would never start.
+ */
+function moveArm(
+  armRotation: MotionValue<number>,
+  target: number,
+  onArrive: () => void,
+  onUpdate?: (angle: number) => void
+) {
+  let arrived = false;
+  const arrive = () => {
+    if (arrived) return;
+    arrived = true;
+    onArrive();
+  };
+
+  if (isPageHidden()) {
+    armRotation.set(target);
+    arrive();
+    return () => {};
+  }
+
+  const controls: AnimationPlaybackControls = animate(armRotation, target, {
+    ...ARM_SPRING,
+    onUpdate: (angle) => {
+      onUpdate?.(angle);
+      if (Math.abs(angle - target) < LANDING_TOLERANCE_DEG) arrive();
+    },
+    onComplete: arrive,
+  });
+
+  // Hidden mid-glide: finish it now, or it would wait for the page to come back
+  const handleVisibilityChange = () => {
+    if (!isPageHidden()) return;
+    controls.stop();
+    armRotation.set(target);
+    arrive();
+  };
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  return () => {
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+    controls.stop();
+  };
+}
+
 interface RecordPlayerContextType {
   mode: PlayerMode;
+  /** Needle in the groove and the record meant to be sounding */
   isPlaying: boolean;
+  /** A track is on, playing or paused */
+  hasTrack: boolean;
+  /** The platter is turning: the motor is on and the audio isn't stuck */
   isSpinning: boolean;
   canStart: boolean;
   canStop: boolean;
   /** Tone arm angle in degrees. Updated every frame without re-rendering. */
   armRotation: MotionValue<number>;
-  play: (cueTarget: number) => void;
+  play: () => void;
   stop: () => void;
   startArmDrag: () => void;
   endArmDrag: () => void;
   volume: number;
   setVolume: (volume: number) => void;
   currentTrackIndex: number;
+  audioStatus: EngineStatus;
 }
 
 const RecordPlayerContext = createContext<RecordPlayerContextType | null>(
@@ -108,66 +197,134 @@ export function RecordPlayerProvider({
 }) {
   const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
   const [volume, setVolume] = useState(0.5);
-  const armRotation = useMotionValue(0);
-  const needleDownRef = useRef(false);
+  const armRotation = useMotionValue(ARM_REST_ANGLE);
+  const engineState = useSyncExternalStore(
+    subscribeToEngine,
+    getEngineSnapshot,
+    getServerEngineSnapshot
+  );
+
+  // For the engine's callbacks, which arrive outside React's render cycle
+  const modeRef = useRef(state.mode);
+  useEffect(() => {
+    modeRef.current = state.mode;
+  }, [state.mode]);
 
   const isPlaying = selectIsPlaying(state);
-  const isSpinning = selectIsSpinning(state);
+  const isSpinning =
+    selectMotorOn(state) && !SILENT_STATUSES.includes(engineState.status);
 
-  const { currentTrackIndex } = useTrackPlayback({
-    shouldPlay: isPlaying,
-    volume,
-  });
-
-  // Per-frame angle changes stay out of React; only threshold crossings dispatch
-  useMotionValueEvent(armRotation, "change", (angle) => {
-    const needleDown = isNeedleDown(angle, needleDownRef.current);
-    if (needleDown !== needleDownRef.current) {
-      needleDownRef.current = needleDown;
-      dispatch({ type: "NEEDLE_CHANGED", needleDown });
-    }
-  });
-
+  // Requests from the lock screen, media keys, the OS and other tabs
   useEffect(() => {
-    const settle = () => dispatch({ type: "ARM_SETTLED" });
-    let controls: AnimationPlaybackControls | undefined;
+    const engine = getAudioEngine();
+    engine.setHandlers({
+      onRemotePlay: () => {
+        const mode = modeRef.current;
+        if (mode === "paused") {
+          // Inside the media session's gesture, so the browser allows it
+          engine.play();
+          dispatch({ type: "PLAY", sideTime: 0 });
+          return;
+        }
+        if (mode !== "idle" && mode !== "returning") return;
+        const sideTime = resumeSideTime();
+        if (isPageHidden()) {
+          engine.cue(toSidePosition(sideTime));
+          engine.play();
+        }
+        dispatch({ type: "PLAY", sideTime });
+      },
+      onRemotePause: () => {
+        const mode = modeRef.current;
+        dispatch(mode === "cueing" ? { type: "STOP" } : { type: "PAUSE" });
+      },
+      onRemoteStop: () => dispatch({ type: "STOP" }),
+      onRemoteSeek: (target) => {
+        const mode = modeRef.current;
+        // Nobody can watch the arm move, or nothing's on: just move the playhead
+        if (isPageHidden() || mode === "idle" || mode === "returning") {
+          engine.cue(target);
+          return;
+        }
+        dispatch({ type: "SEEK", sideTime: toSideTime(target) });
+      },
+      onInterrupted: () => dispatch({ type: "PAUSE" }),
+      onTakenOver: () => dispatch({ type: "STOP" }),
+      onSideEnded: (continued) => {
+        // When it carried on to A1 by itself, the arm just follows
+        if (!continued) dispatch({ type: "SIDE_ENDED" });
+      },
+    });
+    return () => engine.setHandlers(null);
+  }, []);
+
+  // Each mode drives the audio and the arm. Per-frame angles stay out of React.
+  useEffect(() => {
+    const engine = getAudioEngine();
+    let cleanup: (() => void) | undefined;
 
     switch (state.mode) {
-      case "cueing":
-        controls = animate(armRotation, state.cueTarget, {
-          ...ARM_SPRING,
-          onComplete: settle,
-        });
-        break;
-      case "returning":
-        controls = animate(armRotation, 0, {
-          ...ARM_SPRING,
-          onComplete: settle,
-        });
-        break;
-      case "playing": {
-        const remaining =
-          VINYL_CONSTANTS.NEEDLE_SETTLED_POSITION - armRotation.get();
-        if (remaining > 0) {
-          controls = animate(
-            armRotation,
-            VINYL_CONSTANTS.NEEDLE_SETTLED_POSITION,
-            {
-              type: "tween",
-              ease: "linear",
-              duration: remaining / VINYL_CONSTANTS.TONE_ARM_CREEP_SPEED,
-            }
-          );
+      case "cueing": {
+        const target = angleForSideTime(state.cueTime);
+        const position = toSidePosition(state.cueTime);
+        const isSounding = SOUNDING_STATUSES.includes(engine.getSnapshot().status);
+        // A lock-screen play on a hidden page has already started the audio
+        if (!(isPageHidden() && isSounding)) {
+          engine.pause();
+          engine.cue(position);
         }
+        cleanup = moveArm(armRotation, target, () =>
+          dispatch({ type: "NEEDLE_LANDED" })
+        );
         break;
       }
+
+      case "playing": {
+        engine.play();
+        // Ease from wherever the arm landed onto the audio's position, then follow it
+        const followAngle = () => angleForSideTime(toSideTime(engine.position()));
+        let offset = armRotation.get() - followAngle();
+        let last = performance.now();
+        let frameId = 0;
+        const follow = (now: number) => {
+          offset *= Math.exp(-Math.max(0, now - last) / ARM_FOLLOW_EASE_MS);
+          last = now;
+          armRotation.set(followAngle() + (Math.abs(offset) < 0.001 ? 0 : offset));
+          frameId = requestAnimationFrame(follow);
+        };
+        frameId = requestAnimationFrame(follow);
+        cleanup = () => cancelAnimationFrame(frameId);
+        break;
+      }
+
+      case "paused":
+        engine.pause();
+        break;
+
+      case "returning":
+        engine.pause();
+        cleanup = moveArm(armRotation, ARM_REST_ANGLE, () =>
+          dispatch({ type: "ARM_SETTLED" })
+        );
+        break;
+
+      case "dragging":
+        engine.pause();
+        break;
+
+      case "idle":
+        break;
     }
 
-    return () => controls?.stop();
-  }, [state.mode, state.cueTarget, armRotation]);
+    return cleanup;
+  }, [state.mode, state.cueTime, armRotation]);
+
+  useEffect(() => {
+    getAudioEngine().setVolume(volume);
+  }, [volume]);
 
   const play = useCallback(
-    (cueTarget: number) => dispatch({ type: "PLAY", cueTarget }),
+    () => dispatch({ type: "PLAY", sideTime: resumeSideTime() }),
     []
   );
   const stop = useCallback(() => dispatch({ type: "STOP" }), []);
@@ -176,7 +333,14 @@ export function RecordPlayerProvider({
     armRotation.stop();
     dispatch({ type: "DRAG_START" });
   }, [armRotation]);
-  const endArmDrag = useCallback(() => dispatch({ type: "DRAG_END" }), []);
+  const endArmDrag = useCallback(() => {
+    // Dropping the needle plays whatever is in the groove under it
+    const drop = needleDrop(radiusForAngle(armRotation.get()));
+    if (drop.zone === "lead-in" || drop.zone === "grooves") {
+      getAudioEngine().cue(toSidePosition(drop.sideTime));
+    }
+    dispatch({ type: "DRAG_END", zone: drop.zone });
+  }, [armRotation]);
 
   const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -230,6 +394,7 @@ export function RecordPlayerProvider({
     () => ({
       mode: state.mode,
       isPlaying,
+      hasTrack: selectHasTrack(state),
       isSpinning,
       canStart: selectCanStart(state),
       canStop: selectCanStop(state),
@@ -240,7 +405,8 @@ export function RecordPlayerProvider({
       endArmDrag,
       volume,
       setVolume,
-      currentTrackIndex,
+      currentTrackIndex: engineState.trackIndex,
+      audioStatus: engineState.status,
     }),
     [
       state,
@@ -252,7 +418,7 @@ export function RecordPlayerProvider({
       startArmDrag,
       endArmDrag,
       volume,
-      currentTrackIndex,
+      engineState,
     ]
   );
 
@@ -266,6 +432,7 @@ export function RecordPlayerProvider({
         style={{ zIndex: -10, opacity: isPlaying ? 1 : 0 }}
       />
       {children}
+      {process.env.NODE_ENV !== "production" && <PlayerDebug />}
     </RecordPlayerContext.Provider>
   );
 }
