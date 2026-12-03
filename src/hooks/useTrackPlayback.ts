@@ -20,6 +20,19 @@ const MAX_RELOAD_ATTEMPTS = 2;
 
 const nextTrackIndex = (index: number) => (index + 1) % TRACKS.length;
 
+// Each track comes as Opus and AAC; use the first this browser says it can
+// definitely play, else the last (AAC, which every browser has).
+let sourceIndex: number | undefined;
+function trackSrc(index: number) {
+  if (sourceIndex === undefined) {
+    const probe = document.createElement("audio");
+    const sources = TRACKS[0].sources;
+    const found = sources.findIndex((source) => probe.canPlayType(source.type) === "probably");
+    sourceIndex = found === -1 ? sources.length - 1 : found;
+  }
+  return TRACKS[index].sources[sourceIndex].src;
+}
+
 interface UseTrackPlaybackOptions {
   shouldPlay: boolean;
   volume: number;
@@ -85,7 +98,7 @@ export default function useTrackPlayback({
       // element, which handles recovery.
       console.error("[TrackPlayback] Failed to play track", {
         track: track.title,
-        src: track.src,
+        src: player.currentSrc || player.src,
         error,
       });
     });
@@ -101,7 +114,7 @@ export default function useTrackPlayback({
     activeSlotRef.current = 1 - activeSlotRef.current;
     trackIndexRef.current = nextTrackIndex(trackIndexRef.current);
     previous.preload = "auto";
-    previous.src = TRACKS[nextTrackIndex(trackIndexRef.current)].src;
+    previous.src = trackSrc(nextTrackIndex(trackIndexRef.current));
 
     // The standby may have been nudged forward by the unlock play()/pause()
     players[activeSlotRef.current].currentTime = 0;
@@ -143,7 +156,7 @@ export default function useTrackPlayback({
       const details = {
         reason,
         track: track.title,
-        src: track.src,
+        src: player.currentSrc || player.src,
         position: player.currentTime,
         readyState: player.readyState,
         networkState: player.networkState,
@@ -203,8 +216,8 @@ export default function useTrackPlayback({
 
   useEffect(() => {
     const players = [new Audio(), new Audio()];
-    players[0].src = TRACKS[0].src;
-    players[1].src = TRACKS[nextTrackIndex(0)].src;
+    players[0].src = trackSrc(0);
+    players[1].src = trackSrc(nextTrackIndex(0));
 
     const cleanups = players.map((player) => {
       player.preload = "none";

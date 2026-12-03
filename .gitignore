@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# lossless audio masters (encoded by scripts/encode-audio.mjs into public/audio)
+/audio-masters/

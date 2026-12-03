@@ -1,0 +1,38 @@
+{
+  "artist": "Caleb Van Lue",
+  "album": "Side A",
+  "targetLufs": -16,
+  "truePeakCeilingDb": -1,
+  "fadeInSeconds": 0.01,
+  "fadeOutSeconds": 0.3,
+  "tracks": [
+    {
+      "id": "mishima-vi-closing",
+      "title": "Mishima VI: Closing",
+      "master": "Mishima.wav",
+      "inSeconds": 2.44,
+      "outSeconds": 135.64
+    },
+    {
+      "id": "are-you-happy",
+      "title": "Are You Happy?",
+      "master": "Are You Happy?.wav",
+      "inSeconds": 2.37,
+      "outSeconds": 188.51
+    },
+    {
+      "id": "a-symptom-of-being-human",
+      "title": "A Symptom of Being Human",
+      "master": "A Symptom of Being Human (Piano Version).wav",
+      "inSeconds": 0.86,
+      "outSeconds": 252.1
+    },
+    {
+      "id": "lights-are-on",
+      "title": "Lights Are On",
+      "master": "Lights Are On (Piano Version).wav",
+      "inSeconds": 0.85,
+      "outSeconds": 193.06
+    }
+  ]
+}
