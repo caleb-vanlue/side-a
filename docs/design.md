@@ -55,6 +55,7 @@ Short and warm, first person, sentence case, American English. No exclamation ma
 
 The record, tone arm and label are the site's charm and change only on purpose:
 
+- The record is one of five pressings, picked once per visit, each with a day and a night cut ([ADR-0003](adr/0003-record-pressings.md)). Their colors live in `src/lib/pressings.ts`; the grooves, label layout and arm are the same on all of them. The label's paper and ink follow the pressing.
 - The arm keeps today's shapes. By day it's today's grays; by night it's brushed cream metal, from the `--sa-arm*` variables.
 - The label's text keeps at least 3 units (of its 100) clear of every printed ring.
 - While a record plays, the gradient behind every page cycles: the original pastels by day; by night, the label's blues, through indigo, violet, plum, deep sea and teal, with cream text at 8.5:1 or better over all of them. Pages other than Home show the now-spinning pill in the header.

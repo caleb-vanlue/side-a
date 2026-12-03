@@ -11,6 +11,9 @@ const RUN_OUT_RADIUS = GROOVES.runOut * UNITS;
 const TRACK_GAP = GROOVES.trackGap * UNITS;
 const GROOVE_SPACING = 0.55;
 
+// Colors are the pressing's (lib/pressings.ts), as CSS variables, so they follow the
+// pick and the theme without re-rendering.
+
 // Groove shading follows the music: loud passages are cut wider and catch more
 // light, quiet ones read darker, as on a real pressing. RMS levels in this
 // range map from darkest to brightest.
@@ -64,7 +67,7 @@ function buildGrooves() {
       const wobble = 0.1 * Math.abs(Math.sin(r * 12.9898));
       grooves.push({
         radius: round(r),
-        stroke: i % 2 === 0 ? "#262626" : "#050505",
+        stroke: i % 2 === 0 ? "var(--vinyl-groove-light)" : "var(--vinyl-groove-dark)",
         // Rounded because Math.sin and Math.log10 can differ in the last digit
         // between Node and the browser, which breaks hydration.
         opacity: round(0.3 + 0.5 * level + wobble),
@@ -101,7 +104,7 @@ const VinylGrooves = React.memo(() => {
         cy="100"
         r={RIM_RADIUS}
         fill="none"
-        stroke="#2e2e2e"
+        stroke="var(--vinyl-rim)"
         strokeWidth="1.2"
       />
       <circle
@@ -109,7 +112,7 @@ const VinylGrooves = React.memo(() => {
         cy="100"
         r={RIM_RADIUS - 1}
         fill="none"
-        stroke="#050505"
+        stroke="var(--vinyl-rim-inner)"
         strokeWidth="0.4"
       />
 
@@ -134,7 +137,7 @@ const VinylGrooves = React.memo(() => {
           cy="100"
           r={gap.radius}
           fill="none"
-          stroke="#080808"
+          stroke="var(--vinyl-gap)"
           strokeWidth={TRACK_GAP}
         />
       ))}
@@ -145,7 +148,7 @@ const VinylGrooves = React.memo(() => {
         cy="100"
         r={RUN_OUT_RADIUS - 2.5}
         fill="none"
-        stroke="#222"
+        stroke="var(--vinyl-lead-out)"
         strokeWidth="0.3"
       />
       <circle
@@ -153,13 +156,13 @@ const VinylGrooves = React.memo(() => {
         cy="100"
         r={LABEL_RADIUS + 2.5}
         fill="none"
-        stroke="#222"
+        stroke="var(--vinyl-lead-out)"
         strokeWidth="0.3"
       />
 
       {/* Hand-etched matrix number, like a real pressing, centred in the dead wax */}
       <text
-        fill="#3a3a3a"
+        fill="var(--vinyl-etch)"
         style={{ fontSize: "2.2px", letterSpacing: "0.4px" }}
       >
         <textPath href="#run-out-arc" startOffset="8%">

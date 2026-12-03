@@ -7,7 +7,8 @@ import { VINYL_CONSTANTS } from "../lib/constants";
 import { useRecordPlayer } from "./RecordPlayerContext";
 
 // All coordinates are in the label's 100×100 viewBox, so its edge is r=50.
-const INK = "#f1e8d0";
+// Paper and ink are the pressing's (lib/pressings.ts), as CSS variables.
+const INK = "var(--label-ink)";
 const LABEL_FONT = '"Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const SIGNATURE_FONT = "var(--font-handwriting), cursive";
 
@@ -91,9 +92,9 @@ const VinylLabel = React.memo(() => {
       >
         <defs>
           <radialGradient id="label-paper" cx="42%" cy="40%" r="62%">
-            <stop offset="0%" stopColor="#25426f" />
-            <stop offset="70%" stopColor="#1c3459" />
-            <stop offset="100%" stopColor="#0e1b33" />
+            <stop offset="0%" style={{ stopColor: "var(--label-paper-center)" }} />
+            <stop offset="70%" style={{ stopColor: "var(--label-paper-middle)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--label-paper-edge)" }} />
           </radialGradient>
           <filter id="label-grain" x="0" y="0" width="100%" height="100%">
             <feTurbulence

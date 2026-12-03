@@ -5,6 +5,7 @@ import { RecordPlayerProvider } from "../components/RecordPlayerContext";
 import Footer from "../components/Footer";
 import { Toaster } from "react-hot-toast";
 import { THEME_SCRIPT } from "../hooks/useTheme";
+import { PRESSING_CSS, PRESSING_SCRIPT } from "../lib/pressings";
 
 const handwritingFont = localFont({
   src: "../../public/fonts/Myfont-Regular.otf",
@@ -61,6 +62,9 @@ export default function RootLayout({
       <head>
         {/* Sets a chosen night before the first paint, so it never flashes day */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Picks this visit's record pressing before the first paint (lib/pressings.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: PRESSING_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: PRESSING_CSS }} />
       </head>
       <body className="antialiased">
         <RecordPlayerProvider>
