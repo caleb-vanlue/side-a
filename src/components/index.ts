@@ -6,4 +6,3 @@ export * from "./collection";
 export * from "./portfolio";
 
 export { default as PlayerControls } from "./PlayerControls";
-export { default as ProjectCard } from "./ProjectCard";
