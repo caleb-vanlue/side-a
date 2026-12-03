@@ -1,11 +1,11 @@
 import React from "react";
 import { motion, type MotionValue } from "framer-motion";
+import { TONE_ARM_PIVOT, TONE_ARM_VIEWBOX } from "../lib/recordGeometry";
 
 // Colors come from the theme (globals.css, --sa-arm*): today's grays by day,
-// lighter by night so the arm reads on the dark page. Arm geometry in SVG units. The pivot is shared with ToneArmContainer's
-// drag math, so both must use these values.
-export const TONE_ARM_VIEWBOX = { width: 100, height: 300 };
-export const TONE_ARM_PIVOT = { x: 50, y: 20 };
+// lighter by night so the arm reads on the dark page. Arm geometry is in SVG
+// units, shared with recordGeometry.ts (pivot and needle tip at 50,285), so
+// moving a part here means updating it there too.
 
 const VIEWBOX = `0 0 ${TONE_ARM_VIEWBOX.width} ${TONE_ARM_VIEWBOX.height}`;
 
