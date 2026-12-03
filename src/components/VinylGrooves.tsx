@@ -1,5 +1,5 @@
 import React from "react";
-import { GROOVES, TRACK_BANDS } from "../lib/recordGeometry";
+import { GROOVES, TRACK_BANDS, bandDuration } from "../lib/recordGeometry";
 import { TRACKS } from "../lib/tracks";
 import { ENVELOPE_WINDOW_SECONDS } from "../lib/tracks.generated";
 
@@ -58,7 +58,7 @@ function buildGrooves() {
   TRACK_BANDS.forEach((band, trackIndex) => {
     const outer = band.outer * UNITS;
     const inner = band.inner * UNITS;
-    const duration = TRACKS[trackIndex].duration;
+    const duration = bandDuration(trackIndex);
     const timeAt = (r: number) => ((outer - r) / (outer - inner)) * duration;
 
     for (let r = outer, i = 0; r > inner; r -= GROOVE_SPACING, i++) {
