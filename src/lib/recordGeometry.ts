@@ -53,6 +53,24 @@ export const GROOVES = {
   label: 0.35,
 } as const;
 
+/**
+ * Seconds at the end of each track (but the last) in which the needle crosses
+ * the gap to the next band, like the quick spiral between songs on a real
+ * side, so the arm glides from one song to the next instead of jumping. Every
+ * track's last 2s is its silent trimmed tail (see the envelopes in
+ * tracks.generated.ts), so the gap holds silence, as it should.
+ */
+export const GAP_CROSSING_SECONDS = 2;
+
+const crossingSeconds = (trackIndex: number) =>
+  trackIndex < TRACKS.length - 1
+    ? Math.min(GAP_CROSSING_SECONDS, TRACKS[trackIndex].duration / 4)
+    : 0;
+
+/** Seconds of a track cut into its band; the rest crosses the gap after it */
+export const bandDuration = (trackIndex: number) =>
+  TRACKS[trackIndex].duration - crossingSeconds(trackIndex);
+
 export interface TrackBand {
   outer: number;
   inner: number;
@@ -65,16 +83,21 @@ export interface TrackBand {
 export const TRACK_BANDS: readonly TrackBand[] = (() => {
   const grooved =
     GROOVES.leadIn - GROOVES.runOut - GROOVES.trackGap * (TRACKS.length - 1);
+  const cut = TRACKS.reduce((sum, _track, i) => sum + bandDuration(i), 0);
   let outer: number = GROOVES.leadIn;
-  return TRACKS.map((track) => {
-    const inner = outer - (grooved * track.duration) / SIDE_DURATION;
+  return TRACKS.map((_track, i) => {
+    const inner = outer - (grooved * bandDuration(i)) / cut;
     const band = { outer, inner };
     outer = inner - GROOVES.trackGap;
     return band;
   });
 })();
 
-/** Needle radius for a time on the side. Before the start it's on the lead-in; after the end, the run-out. */
+/**
+ * Needle radius for a time on the side. Before the start it's on the lead-in;
+ * after the end, the run-out. It never jumps: a track's last seconds ease the
+ * needle across the gap onto the next band.
+ */
 export function radiusForSideTime(sideTime: number) {
   if (sideTime <= 0) return GROOVES.leadIn;
   if (sideTime >= SIDE_DURATION) return GROOVES.runOut;
@@ -83,8 +106,16 @@ export function radiusForSideTime(sideTime: number) {
     const start = trackStart(i);
     if (sideTime >= start) {
       const { outer, inner } = TRACK_BANDS[i];
-      const progress = (sideTime - start) / TRACKS[i].duration;
-      return outer - progress * (outer - inner);
+      const time = sideTime - start;
+      const cut = bandDuration(i);
+      if (time <= cut) return outer - (time / cut) * (outer - inner);
+
+      // Crossing the gap, easing in and out so the arm's speed changes smoothly
+      const next = TRACK_BANDS[i + 1];
+      if (!next) return inner;
+      const progress = Math.min(1, (time - cut) / crossingSeconds(i));
+      const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+      return inner - eased * (inner - next.outer);
     }
   }
   return GROOVES.leadIn;
@@ -108,7 +139,7 @@ export function needleDrop(radius: number): { zone: NeedleZone; sideTime: number
       const progress = (outer - radius) / (outer - inner);
       return {
         zone: "grooves",
-        sideTime: trackStart(i) + progress * TRACKS[i].duration,
+        sideTime: trackStart(i) + progress * bandDuration(i),
       };
     }
   }
