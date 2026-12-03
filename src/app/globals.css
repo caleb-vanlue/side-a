@@ -511,6 +511,30 @@
   }
 }
 
+/*
+ * The record player (app/page.tsx) is one fixed-proportion turntable, so the
+ * arm meets the same groove at every screen size. --record is the record's
+ * diameter; --turntable-width is the whole deck's width in record diameters,
+ * set inline from TURNTABLE.width in lib/recordGeometry.ts.
+ */
+.turntable {
+  --record: min(calc((100vw - 2rem) / var(--turntable-width)), 70svh);
+  width: calc(var(--record) * var(--turntable-width));
+  height: var(--record);
+}
+
+@media (min-width: 640px) {
+  .turntable {
+    --record: min(65vmin, calc((100vw - 2rem) / var(--turntable-width)));
+  }
+}
+
+@media (min-width: 1024px) {
+  .turntable {
+    --record: min(60vmin, calc((100vw - 2rem) / var(--turntable-width)));
+  }
+}
+
 @media (max-width: 768px) {
   .mobile-tone-arm-fix {
     z-index: 50 !important;

@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import ToneArm, { TONE_ARM_PIVOT, TONE_ARM_VIEWBOX } from "./ToneArm";
+import ToneArm from "./ToneArm";
 import { useRecordPlayer } from "./RecordPlayerContext";
-import { armAngleFromPointer } from "../lib/recordPlayerMachine";
+import {
+  TONE_ARM_PIVOT,
+  TONE_ARM_VIEWBOX,
+  armAngleFromPointer,
+} from "../lib/recordGeometry";
 
 // Largest box with the arm's aspect ratio that fits the container, so the
 // rotation origin (a percentage of this box) always sits on the pivot.
