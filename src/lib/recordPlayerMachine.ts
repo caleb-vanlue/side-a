@@ -1,95 +1,121 @@
-import { VINYL_CONSTANTS } from "./constants";
+import type { NeedleZone } from "./recordGeometry";
 
 /**
- * idle      – arm at rest, nothing moving it
- * cueing    – arm animating onto the record after pressing play
- * playing   – needle on the record, arm slowly creeping inward
- * returning – arm animating back to rest after pressing stop
+ * idle      – arm at rest
+ * cueing    – arm gliding onto the record, to cueTime
+ * playing   – needle in the groove; the arm follows the audio
+ * paused    – needle in the groove, record stopped (paused from the lock
+ *             screen, media keys or the OS)
+ * returning – arm gliding back to rest
  * dragging  – the user is holding the arm
  */
-export type PlayerMode = "idle" | "cueing" | "playing" | "returning" | "dragging";
+export type PlayerMode = "idle" | "cueing" | "playing" | "paused" | "returning" | "dragging";
 
 export interface PlayerState {
   mode: PlayerMode;
-  needleDown: boolean;
-  cueTarget: number;
+  /** Where the needle is headed while cueing, in seconds on the side */
+  cueTime: number;
+  /** Returning because the side ended: drop the needle on A1 once home */
+  repeat: boolean;
+  /** The record was playing when the arm was picked up, so the platter keeps turning */
+  dragFromPlaying: boolean;
 }
 
 export type PlayerEvent =
-  | { type: "PLAY"; cueTarget: number }
+  | { type: "PLAY"; sideTime: number }
+  | { type: "PAUSE" }
   | { type: "STOP" }
-  | { type: "DRAG_START" }
-  | { type: "DRAG_END" }
+  | { type: "SEEK"; sideTime: number }
+  | { type: "NEEDLE_LANDED" }
   | { type: "ARM_SETTLED" }
-  | { type: "NEEDLE_CHANGED"; needleDown: boolean };
+  | { type: "SIDE_ENDED" }
+  | { type: "DRAG_START" }
+  | { type: "DRAG_END"; zone: NeedleZone };
 
 export const initialPlayerState: PlayerState = {
   mode: "idle",
-  needleDown: false,
-  cueTarget: VINYL_CONSTANTS.PLAYING_POSITION,
+  cueTime: 0,
+  repeat: false,
+  dragFromPlaying: false,
 };
 
-export function playerReducer(
-  state: PlayerState,
-  event: PlayerEvent
-): PlayerState {
+export function playerReducer(state: PlayerState, event: PlayerEvent): PlayerState {
   switch (event.type) {
     case "PLAY":
+      // The needle is already in the groove; just start the record again
+      if (state.mode === "paused") return { ...state, mode: "playing" };
       if (state.mode !== "idle" && state.mode !== "returning") return state;
-      return { ...state, mode: "cueing", cueTarget: event.cueTarget };
+      return { ...state, mode: "cueing", cueTime: event.sideTime, repeat: false };
+
+    case "PAUSE":
+      if (state.mode !== "playing") return state;
+      return { ...state, mode: "paused" };
 
     case "STOP":
-      if (state.mode !== "cueing" && state.mode !== "playing") return state;
-      return { ...state, mode: "returning" };
+      if (state.mode !== "cueing" && state.mode !== "playing" && state.mode !== "paused") {
+        return state;
+      }
+      return { ...state, mode: "returning", repeat: false };
+
+    // Lift the needle and set it down somewhere else, as on a real deck
+    case "SEEK":
+      if (state.mode !== "playing" && state.mode !== "paused" && state.mode !== "cueing") {
+        return state;
+      }
+      return { ...state, mode: "cueing", cueTime: event.sideTime };
+
+    case "NEEDLE_LANDED":
+      if (state.mode !== "cueing") return state;
+      return { ...state, mode: "playing" };
+
+    case "ARM_SETTLED":
+      if (state.mode === "returning") {
+        return state.repeat
+          ? { ...state, mode: "cueing", cueTime: 0, repeat: false }
+          : { ...state, mode: "idle" };
+      }
+      return state;
+
+    case "SIDE_ENDED":
+      if (state.mode !== "playing") return state;
+      return { ...state, mode: "returning", repeat: true };
 
     case "DRAG_START":
-      return { ...state, mode: "dragging" };
+      return {
+        ...state,
+        mode: "dragging",
+        repeat: false,
+        dragFromPlaying: state.mode === "playing" || state.mode === "cueing",
+      };
 
     case "DRAG_END":
       if (state.mode !== "dragging") return state;
-      return { ...state, mode: state.needleDown ? "playing" : "idle" };
-
-    case "ARM_SETTLED":
-      if (state.mode === "cueing") {
-        return { ...state, mode: state.needleDown ? "playing" : "idle" };
+      switch (event.zone) {
+        case "off":
+          return { ...state, mode: "idle" };
+        case "run-out":
+          return { ...state, mode: "returning" };
+        default:
+          return { ...state, mode: "playing" };
       }
-      if (state.mode === "returning") return { ...state, mode: "idle" };
-      return state;
-
-    case "NEEDLE_CHANGED":
-      if (state.needleDown === event.needleDown) return state;
-      return { ...state, needleDown: event.needleDown };
   }
 }
 
-/** Audio plays while the needle is down, except while the arm is lifting off. */
-export const selectIsPlaying = (state: PlayerState) =>
-  state.needleDown && state.mode !== "returning";
+/** The needle is in the groove and the record is meant to be sounding. */
+export const selectIsPlaying = (state: PlayerState) => state.mode === "playing";
 
-/** The platter starts turning as soon as play is pressed. */
-export const selectIsSpinning = (state: PlayerState) =>
-  state.needleDown || state.mode === "cueing";
+/** A track is on: playing, or paused with the needle still down. */
+export const selectHasTrack = (state: PlayerState) =>
+  state.mode === "playing" || state.mode === "paused";
+
+/** The platter's motor: on from pressing play, and while the arm is held mid-record. */
+export const selectMotorOn = (state: PlayerState) =>
+  state.mode === "cueing" ||
+  state.mode === "playing" ||
+  (state.mode === "dragging" && state.dragFromPlaying);
 
 export const selectCanStart = (state: PlayerState) =>
-  state.mode === "idle" || state.mode === "returning";
+  state.mode === "idle" || state.mode === "returning" || state.mode === "paused";
 
 export const selectCanStop = (state: PlayerState) =>
-  state.mode === "cueing" || state.mode === "playing";
-
-/** Needle contact with hysteresis, so hovering at the threshold doesn't flicker. */
-export function isNeedleDown(angle: number, wasDown: boolean) {
-  return wasDown
-    ? angle > VINYL_CONSTANTS.NEEDLE_LIFT_THRESHOLD
-    : angle > VINYL_CONSTANTS.NEEDLE_ON_RECORD_THRESHOLD;
-}
-
-/** Arm angle for a pointer position; 0° hangs straight down, positive swings over the record. */
-export function armAngleFromPointer(
-  pivot: { x: number; y: number },
-  clientX: number,
-  clientY: number
-) {
-  const angle =
-    Math.atan2(-(clientX - pivot.x), clientY - pivot.y) * (180 / Math.PI);
-  return Math.max(0, Math.min(VINYL_CONSTANTS.MAX_TONE_ARM_ROTATION, angle));
-}
+  state.mode === "cueing" || state.mode === "playing" || state.mode === "paused";

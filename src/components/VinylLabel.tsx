@@ -59,7 +59,7 @@ function layoutTitle(title: string) {
 }
 
 const VinylLabel = React.memo(() => {
-  const { currentTrackIndex, isPlaying } = useRecordPlayer();
+  const { currentTrackIndex, hasTrack } = useRecordPlayer();
 
   const catalogNumber = React.useMemo(() => {
     const age = Math.floor(
@@ -69,7 +69,7 @@ const VinylLabel = React.memo(() => {
     return `CV-2000-${String(age).padStart(3, "0")}`;
   }, []);
 
-  const track = isPlaying ? TRACKS[currentTrackIndex] : undefined;
+  const track = hasTrack ? TRACKS[currentTrackIndex] : undefined;
   const overline = track ? `A${currentTrackIndex + 1}` : "HIGH FIDELITY";
   const { lines, fontSize } = layoutTitle(
     track?.title.toUpperCase() ?? "LONG PLAY"

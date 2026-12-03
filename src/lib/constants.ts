@@ -10,16 +10,8 @@ export const NAVIGATION_LINKS: NavigationLink[] = [
   { href: "/collection", label: "My Records" },
 ];
 
+// Arm and groove geometry lives in recordGeometry.ts
 export const VINYL_CONSTANTS = {
-  MAX_TONE_ARM_ROTATION: 45,
-  NEEDLE_ON_RECORD_THRESHOLD: 25,
-  // Lower than the drop threshold so jitter around 25° doesn't toggle playback
-  NEEDLE_LIFT_THRESHOLD: 23,
-  PLAYING_POSITION: 28,
-  // Where the creep stops: the run-out, just inside the last track (recordGeometry.ts)
-  NEEDLE_SETTLED_POSITION: 44,
-  // Degrees per second the arm drifts inward while a record plays
-  TONE_ARM_CREEP_SPEED: 0.025,
   DEFAULT_ROTATION_SPEED: 1,
   LABEL_SIZE_PERCENTAGE: 35,
   SPINDLE_HOLE_SIZE_PERCENTAGE: 3,

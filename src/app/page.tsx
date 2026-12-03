@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import {
   PlayerControls,
   ProjectCard,
@@ -11,10 +11,7 @@ import { Navigation } from "../components/layout";
 import NeedleHint from "../components/NeedleHint";
 import useMediaQuery from "../hooks/useMediaQuery";
 import { useRecordPlayer } from "../components/RecordPlayerContext";
-import { GROOVES, TURNTABLE, angleForRadius } from "../lib/recordGeometry";
-
-// Play sets the needle down on the lead-in, the same groove at every size
-const CUE_ANGLE = angleForRadius(GROOVES.leadIn);
+import { TURNTABLE } from "../lib/recordGeometry";
 
 // Positions within the turntable, in record diameters (see recordGeometry.ts)
 const inRecords = (n: number) => `calc(var(--record) * ${n})`;
@@ -44,7 +41,7 @@ const HINT_STYLE: CSSProperties = {
 export default function HomePage() {
   const {
     mode,
-    isPlaying,
+    hasTrack,
     isSpinning,
     canStart,
     canStop,
@@ -54,7 +51,6 @@ export default function HomePage() {
   } = useRecordPlayer();
 
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const handleStart = useCallback(() => play(CUE_ANGLE), [play]);
 
   return (
     <main className="relative min-h-svh overflow-hidden">
@@ -69,7 +65,7 @@ export default function HomePage() {
           transition-all duration-500 ease-in-out
         `}
       >
-        <ProjectCard isVisible={isPlaying} trackIndex={currentTrackIndex} />
+        <ProjectCard isVisible={hasTrack} trackIndex={currentTrackIndex} />
       </div>
 
       {/* A phone on its side has no room above the record for the card, so the record moves beside it */}
@@ -100,7 +96,7 @@ export default function HomePage() {
         </div>
 
         <PlayerControls
-          onStart={handleStart}
+          onStart={play}
           onStop={stop}
           canStart={canStart}
           canStop={canStop}

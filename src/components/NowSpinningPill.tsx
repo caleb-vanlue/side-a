@@ -16,8 +16,8 @@ interface NowSpinningPillProps {
  * Home has the record itself, so the header leaves this off there.
  */
 export default function NowSpinningPill({ placement }: NowSpinningPillProps) {
-  const { isPlaying, currentTrackIndex, stop, canStop } = useRecordPlayer();
-  if (!isPlaying) return null;
+  const { hasTrack, currentTrackIndex, stop, canStop } = useRecordPlayer();
+  if (!hasTrack) return null;
 
   const track = TRACKS[currentTrackIndex];
 
