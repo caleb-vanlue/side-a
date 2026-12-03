@@ -3,7 +3,6 @@
 import type { CSSProperties } from "react";
 import {
   PlayerControls,
-  ProjectCard,
   VinylRecord,
   ToneArmContainer,
 } from "../components";
@@ -41,11 +40,9 @@ const HINT_STYLE: CSSProperties = {
 export default function HomePage() {
   const {
     mode,
-    hasTrack,
     isSpinning,
     canStart,
     canStop,
-    currentTrackIndex,
     play,
     stop,
   } = useRecordPlayer();
@@ -59,18 +56,7 @@ export default function HomePage() {
       </div>
 
       <div
-        className={`
-          fixed z-20
-          ${isDesktop ? "top-24 left-10" : "top-20 left-0 right-0 px-3"}
-          transition-all duration-500 ease-in-out
-        `}
-      >
-        <ProjectCard isVisible={hasTrack} trackIndex={currentTrackIndex} />
-      </div>
-
-      {/* A phone on its side has no room above the record for the card, so the record moves beside it */}
-      <div
-        className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 [@media(orientation:landscape)_and_(max-height:500px)]:pl-[300px] ${
+        className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 ${
           isDesktop ? "pt-24" : "pt-16"
         }`}
       >
