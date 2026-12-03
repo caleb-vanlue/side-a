@@ -1,6 +1,7 @@
 # ADR-0001: The design pass: Side A, in the family
 
-- Status: **Accepted** (2026-12-02), chosen from the design pass boards: the system, Home on a laptop and a phone, My Records, the portfolio and the record label.
+- Status: **Amended** (2026-12-02), chosen from the design pass boards: the system, Home on a laptop and a phone, My Records, the portfolio and the record label.
+- Later changes: [ADR-0003](0003-record-pressings.md) gives the record a pressing per visit and recolors the label to suit it (items 8 and 9, color only).
 
 ## Context
 

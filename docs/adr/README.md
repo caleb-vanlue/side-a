@@ -32,5 +32,6 @@ What it changes, what it costs, and what it rules out.
 
 | ADR | Title | Status | Summary |
 |---|---|---|---|
-| [0001](0001-the-design-pass.md) | The design pass: Side A, in the family | Accepted | Day first with a night mode, Fab's feel and Fifty Thirds' manners around the record player; two voices (Archivo and my handwriting); navy as the one accent; the record, the arm and the label kept as they are. |
+| [0001](0001-the-design-pass.md) | The design pass: Side A, in the family | Amended | Day first with a night mode, Fab's feel and Fifty Thirds' manners around the record player; two voices (Archivo and my handwriting); navy as the one accent; the record, the arm and the label kept as they are. |
 | [0002](0002-how-changes-are-proven.md) | How changes are proven | Accepted | No unit test suite; every change is built, linted and seen in Chrome and Safari, at phone and laptop widths, by night and by day, before it's merged. |
+| [0003](0003-record-pressings.md) | Record pressings | Accepted | Five pressings, two see-through colors and three patterns, one picked per visit with a day and a night cut; the label is recolored to suit each, and the grooves, layout and arm stay as they are. |
