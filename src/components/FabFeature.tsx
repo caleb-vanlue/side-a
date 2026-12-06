@@ -27,7 +27,7 @@ const TAGS = [
 
 export default function FabFeature() {
   return (
-    <article className="fab-room group relative overflow-hidden rounded-[20px] shadow-[inset_0_0_0_1px_var(--sa-line)]">
+    <article className="fab-room group relative overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--sa-line)]">
       {/* Fab's sun, rising from the card's foot behind the screenshot */}
       <svg
         className="pointer-events-none absolute bottom-0 right-0 w-full translate-y-3 transition-transform duration-700 ease-out group-hover:translate-y-0 motion-reduce:transition-none md:w-[60%]"
@@ -56,7 +56,7 @@ export default function FabFeature() {
             Postgres and PostGIS underneath. Built under my studio, Fifty Thirds,
             starting in Fort Wayne.
           </p>
-          <span className="inline-flex min-h-7 items-center self-start rounded-full px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1.5px_var(--sa-outline)]">
+          <span className="inline-flex min-h-7 items-center self-start rounded-md px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1.5px_var(--sa-outline)]">
             In testing ahead of launch
           </span>
           <div className="flex flex-wrap gap-3.5">

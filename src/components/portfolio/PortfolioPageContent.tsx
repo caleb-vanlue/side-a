@@ -9,7 +9,7 @@ import {
   ContactSection,
 } from "./index";
 
-/** Liner notes: hello, the work, the tracklist, what I work with, and say hi. */
+/** Hello, projects, experience, skills, and say hi. */
 export default function PortfolioPageContent() {
   return (
     <PageLayout>

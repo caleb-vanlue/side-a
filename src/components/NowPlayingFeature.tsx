@@ -357,7 +357,7 @@ export default function NowPlayingFeature() {
   return (
     <article
       ref={cardRef}
-      className="np-room group relative overflow-hidden rounded-[20px] p-6 shadow-[inset_0_0_0_1px_var(--sa-edge)] md:p-11"
+      className="np-room group relative overflow-hidden rounded-[10px] p-6 shadow-[inset_0_0_0_1px_var(--sa-edge)] md:p-11"
       style={{
         background: `linear-gradient(135deg, ${NP.ground} 0%, ${NP.groundEnd} 100%)`,
       }}

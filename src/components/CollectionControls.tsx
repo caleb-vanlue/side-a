@@ -34,7 +34,7 @@ const ORDER_WORDS: Record<SortOption, Record<SortOrder, string>> = {
 } as Record<SortOption, Record<SortOrder, string>>;
 
 /**
- * Sort as chips, one per field. Pressing the chosen chip again flips its order,
+ * Sort as choices, one per field. Pressing the chosen chip again flips its order,
  * so every option the old dropdown had is still one or two presses away.
  */
 export default function CollectionControls({
@@ -84,7 +84,7 @@ export default function CollectionControls({
             >
               {FIELD_LABELS[field.sort] ?? field.label}
               {isOn && (
-                <span aria-hidden="true" className="text-muted">
+                <span aria-hidden="true" className="opacity-80">
                   {order === "asc" ? "↑" : "↓"}
                 </span>
               )}

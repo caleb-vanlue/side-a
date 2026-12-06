@@ -15,13 +15,7 @@ const DISCOGS_API = {
 export default function FeaturedProjects() {
   return (
     <Section labelledBy="work">
-      <SectionTitle
-        id="work"
-        kicker="Side A"
-        aside={<p className="sa-aside">things I wanted to exist, so I made them.</p>}
-      >
-        Work
-      </SectionTitle>
+      <SectionTitle id="work">Projects</SectionTitle>
 
       <div className="flex flex-col gap-7">
         <FabFeature />
@@ -41,7 +35,7 @@ export default function FeaturedProjects() {
               on this site. Calls need a key.
             </p>
             {/* A real request, the way a developer would see it */}
-            <div className="rounded-xl bg-ground px-[18px] py-4 font-mono text-sm leading-7 shadow-[inset_0_0_0_1px_var(--sa-line)]">
+            <div className="rounded-md bg-[var(--sa-glass)] px-[18px] py-4 font-mono text-sm leading-7 shadow-[inset_0_0_0_1px_var(--sa-glass-ring)]">
               <p className="break-all text-accent">
                 GET /collection/&#123;userId&#125;?sort_by=dateAdded&amp;limit=1
               </p>

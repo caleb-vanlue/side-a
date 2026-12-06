@@ -102,22 +102,15 @@ const ALSO = [
 export default function TechnicalSkills() {
   return (
     <Section labelledBy="skills">
-      <SectionTitle
-        id="skills"
-        kicker="Credits"
-        aside={<p className="sa-aside">the ones I&rsquo;d bet a deadline on.</p>}
-      >
-        What I work with
-      </SectionTitle>
+      <SectionTitle id="skills">Skills</SectionTitle>
 
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* No boxes: each skill sits under a heavy rule, its icon in the brand's color */}
+      <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
         {STRENGTHS.map(({ name, icon: Icon, color, where }) => (
-          <li key={name} className="sa-card flex flex-col gap-3.5 p-[26px]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-line">
-                <Icon className="h-[18px] w-[18px]" style={{ color }} aria-hidden="true" />
-              </span>
-              <h3 className="text-[22px] font-extrabold leading-tight tracking-tight">{name}</h3>
+          <li key={name} className="flex flex-col gap-3 border-t-2 border-ink pb-2 pt-4">
+            <div className="flex items-center gap-2.5">
+              <Icon className="h-6 w-6 shrink-0" style={{ color }} aria-hidden="true" />
+              <h3 className="text-[21px] font-extrabold leading-tight tracking-tight">{name}</h3>
             </div>
             <ul className="flex flex-col gap-1.5 text-[15px] leading-snug">
               {where.map((line) => (

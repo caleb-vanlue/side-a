@@ -9,7 +9,7 @@ interface PlayerControlsProps {
   canStop: boolean;
 }
 
-/** The deck: Play on a full lift, Stop on a soft one, and the volume. */
+/** The deck: a glass tray with Play, Stop and the volume. The two stay round, like a turntable's. */
 export default function PlayerControls({
   onStart,
   onStop,
@@ -23,12 +23,12 @@ export default function PlayerControls({
       data-record-player
       className="fixed bottom-6 left-4 z-50 lg:bottom-auto lg:left-auto lg:right-6 lg:top-1/2 lg:-translate-y-1/2"
     >
-      <div className="flex flex-row items-center gap-3 rounded-[20px] bg-surface p-2.5 shadow-[inset_0_0_0_1px_var(--sa-line)] lg:flex-col lg:gap-4 lg:px-3 lg:py-3.5">
+      <div className="flex flex-row items-center gap-3 sa-glass rounded-xl p-2.5 pb-3.5 lg:flex-col lg:gap-4 lg:px-3 lg:py-3.5">
         <button
           type="button"
           onClick={onStart}
           disabled={!canStart}
-          className="sa-btn h-14 w-14 p-0"
+          className="sa-btn h-14 w-14 rounded-full p-0"
           aria-label="Play"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -40,7 +40,7 @@ export default function PlayerControls({
           type="button"
           onClick={onStop}
           disabled={!canStop}
-          className="sa-btn sa-btn-soft h-14 w-14 p-0"
+          className="sa-btn sa-btn-soft h-14 w-14 rounded-full p-0"
           aria-label="Stop"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

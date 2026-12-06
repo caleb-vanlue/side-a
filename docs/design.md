@@ -1,6 +1,6 @@
 # The design
 
-Side A's design language, decided in [ADR-0001](adr/0001-the-design-pass.md). It borrows Fab's feel and Fifty Thirds' manners, under my own handwriting and around the record player. When a page and this file disagree, one of them changes in the same PR.
+Side A's design language, decided in [ADR-0001](adr/0001-the-design-pass.md) and refined in [ADR-0004](adr/0004-the-refinement.md). It borrows Fab's feel and Fifty Thirds' manners, under my own handwriting and around the record player. When a page and this file disagree, one of them changes in the same PR.
 
 The tokens and components live in [`src/app/globals.css`](../src/app/globals.css).
 
@@ -11,7 +11,7 @@ Every color has one name and one job in both themes; only its shade moves.
 | Role | Day (the default) | Night | Job |
 |---|---|---|---|
 | `ground` | `#F7F2E4` sleeve | `#0F1A2E` label navy | The page |
-| `surface` | `#FFFCF4` | `#17243D` | Cards, the header's pill, the deck |
+| `surface` | `#FFFCF4` | `#17243D` | Fields and other solid panels |
 | `line` | `#E8E0CB` | `#22314E` | Dividers, chips, a pressed-in choice |
 | `edge` | `#CDD5E3` | `#2F405F` | A soft lift's side, quiet edges |
 | `outline` | `#6B7A96` | `#8494B3` | A control's edge (3:1 or more) |
@@ -24,7 +24,9 @@ Every color has one name and one job in both themes; only its shade moves.
 
 In Tailwind they're `bg-ground`, `bg-surface`, `text-ink`, `text-muted`, `text-accent` (the text role), `bg-accent-fill` and so on. Night is the record label itself: its navy is the page, its cream the ink and the main action, like the label's printing. The record label's own navy scale (`navy-50` to `navy-950`, `navy-800` is the label) is kept for the label's art only.
 
-**Product rooms:** Fab's card (`.fab-room`) and Now Playing's (`.np-room`) override these roles with the product's own colors, so the same chips and buttons inside them take the product's look. Fab's follows the site's theme; Now Playing's is dark in both.
+**Glass:** cards, chips, icon buttons and every button but the main one are frosted glass (`--sa-glass*`): half-clear white by day, a faint cream tint by night. On the resting page it reads as a soft lighter panel; while a record plays, the gradient shows through. Only the player's tray and the now-spinning strip blur what's behind them (`.sa-glass`); cards don't, because only the smooth gradient is ever behind a card.
+
+**Rooms:** Fab's card (`.fab-room`) and Now Playing's (`.np-room`) override these roles with the product's own colors, so the same chips and buttons inside them take the product's look. Fab's follows the site's theme; Now Playing's is dark in both. "Say hi" is a room too (`.label-room`): the record label's navy with cream ink, in both themes.
 
 ## Type
 
@@ -33,23 +35,24 @@ In Tailwind they're `bg-ground`, `bg-surface`, `text-ink`, `text-muted`, `text-a
 
 ## Shape and space
 
-- Cards 20 px (`.sa-card`), buttons and chips round, fields 12 px.
+- Corners are small: cards 10 px (`.sa-card`), buttons and fields 8 px, icon buttons 10 px, chips and choices 6 px. Nothing is a pill. Round is for things that are round: the record, a photo on its label, Play and Stop.
+- A card frames something (a project, a record, a form). Lists of facts sit on the page between rules instead, like the skills.
 - Targets at least 44 px.
 - Content in a 1120 px column, with 20 px gutters on a phone and 40 px on a tablet.
 - Sections 128 px apart on a laptop, 72 px on a phone.
 
 ## Things you press
 
-- **Full lift** (`.sa-btn`): the one main action. A 4 px side in `accent-deep`; it rises 1 px on hover, sinks into place on press, and springs back.
-- **Soft lift** (`.sa-btn .sa-btn-soft`): every other button. An outline on a 2 px side.
+- **Full lift** (`.sa-btn`): the one main action. A 3 px side in `accent-deep`; it rises 1 px on hover, sinks into place on press, and springs back.
+- **Glass** (`.sa-btn .sa-btn-soft`): every other button. It gains an outline on hover and presses in.
 - **Quiet** (`.sa-quiet`): accent words alone, for "Source ↗" and the like.
-- **Press-in:** icon buttons (`.sa-icon-btn`), choices (`.sa-choice`), tabs (`.sa-seg`) and cards scale down slightly when pressed. A choice that's on looks pressed in.
+- **Press-in:** icon buttons (`.sa-icon-btn`), choices (`.sa-choice`), and cards scale down slightly when pressed. A choice that's on is filled with the accent. Tabs (`.sa-seg`) sit on a rule, the chosen one underlined in the accent.
 - **Disabled is flat:** the line color, muted words, no side and no press.
 - Transform and box-shadow only. Reduced motion still sinks, with no spring.
 
 ## Words
 
-Short and warm, first person, sentence case, American English. No exclamation marks in the interface, and no middle dot (·) as a separator. Lists of facts take commas, relations take a word ("Sep 2025 to now", "Fifty Thirds, Fort Wayne, IN"). Errors say what happened and what to do next. Job titles and names keep their own capitalization.
+Short and warm, first person, sentence case, American English. Plain over clever: a section is named for what it is ("Projects", "Experience", "Skills"), and the handwriting is for me talking, not for taglines. No exclamation marks in the interface, apart from the footer's "Thanks for visiting!", and no middle dot (·) as a separator. Lists of facts take commas, relations take a word ("Sep 2025 to now", "Fifty Thirds, Fort Wayne, IN"). Errors say what happened and what to do next. Job titles and names keep their own capitalization.
 
 ## The record player
 
@@ -58,4 +61,4 @@ The record, tone arm and label are the site's charm and change only on purpose:
 - The record is one of five pressings, picked once per visit, each with a day and a night cut ([ADR-0003](adr/0003-record-pressings.md)). Their colors live in `src/lib/pressings.ts`; the grooves, label layout and arm are the same on all of them. The label's paper and ink follow the pressing.
 - The arm keeps today's shapes. By day it's today's grays; by night it's brushed cream metal, from the `--sa-arm*` variables.
 - The label's text keeps at least 3 units (of its 100) clear of every printed ring.
-- While a record plays, the gradient behind every page cycles: the original pastels by day; by night, the label's blues, through indigo, violet, plum, deep sea and teal, with cream text at 8.5:1 or better over all of them. Pages other than Home show the now-spinning pill in the header.
+- While a record plays, the gradient behind every page cycles: the original pastels by day; by night, the label's blue, then deep sea, teal and pine, with cream text at 8.4:1 or better over all of them and no purples. Pages other than Home show the now-spinning pill in the header.

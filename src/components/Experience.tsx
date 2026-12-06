@@ -161,10 +161,12 @@ export default function Experience() {
     <Section labelledBy="experience">
       <SectionTitle
         id="experience"
-        kicker="Tracklist"
         aside={
           <a href="/doc/Caleb Van Lue.pdf" download className="sa-quiet">
-            The whole thing, as a PDF
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" />
+            </svg>
+            Resume
           </a>
         }
       >
@@ -218,7 +220,7 @@ export default function Experience() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={`${isOpen ? "Hide" : "Show"} details for ${track.place}`}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-transform duration-200 hover:text-ink active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-transform duration-200 hover:text-ink active:scale-95"
               >
                 <svg
                   width="18"

@@ -79,7 +79,7 @@ export default function Navigation() {
                       {link.label}
                       <span
                         aria-hidden="true"
-                        className={`h-[5px] w-[5px] rounded-full ${current ? "bg-accent" : "bg-transparent"}`}
+                        className={`h-0.5 w-full ${current ? "bg-accent" : "bg-transparent"}`}
                       />
                     </Link>
                   </li>
