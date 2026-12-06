@@ -39,6 +39,8 @@ export const ARM = {
 
 /** Rest is 0°, hanging straight down; positive swings in over the record */
 export const ARM_REST_ANGLE = 0;
+/** Degrees from rest within which a dropped arm still counts as put back */
+export const ARM_REST_TOLERANCE = 1;
 export const MAX_ARM_ANGLE = 45;
 
 /** Groove layout, in record radii (VinylGrooves draws these ×100) */
