@@ -1,6 +1,7 @@
 # ADR-0003: Record pressings
 
 - Status: **Accepted** (2026-12-03), chosen from the "Side A record pressings" boards: the rotation, two benches of alternates and the turntable they're drawn on.
+- Later changes: [ADR-0005](0005-pressings-round-two.md) makes it six pressings: Sea Glass becomes Coke Bottle, Clear Splatter is redrawn, Half & Half replaces Whirlpool and Black joins (item 1). It also draws the grooves as one spiral (item 4).
 
 ## Context
 

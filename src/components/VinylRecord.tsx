@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { motion } from "framer-motion";
 import VinylGrooves from "./VinylGrooves";
 import VinylPattern from "./VinylPattern";
+import { DISC_BACKGROUND } from "../lib/pressings";
 import VinylReflection from "./VinylReflection";
 import VinylLabel from "./VinylLabel";
 import SpindleHole from "./SpindleHole";
@@ -35,8 +36,7 @@ const VinylRecord = React.memo<VinylRecordProps>(
           style={{
             rotate: rotation,
             // The pressing picked for this visit (lib/pressings.ts)
-            background:
-              "radial-gradient(circle, var(--vinyl-disc-center) 0%, var(--vinyl-disc-edge) 100%)",
+            background: DISC_BACKGROUND,
             isolation: "isolate",
             maskImage: `radial-gradient(circle at center, transparent 2%, black 2%)`,
             WebkitMaskImage: `radial-gradient(circle at center, transparent 2%, black 2%)`,
