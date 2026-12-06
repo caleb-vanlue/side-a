@@ -22,12 +22,18 @@ export default function ToneArmContainer() {
   const [isDragging, setIsDragging] = useState(false);
   const armBoxRef = useRef<HTMLDivElement>(null);
   const pivotRef = useRef<{ x: number; y: number } | null>(null);
-  const isDraggingRef = useRef(false);
+  // The pointer holding the arm; a second finger can't take it or let it go
+  const dragPointerRef = useRef<number | null>(null);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // Mouse only: touch dragging is unreliable, so touch users get the play button.
-      if (e.pointerType !== "mouse" || e.button !== 0 || !armBoxRef.current)
+      // Mouse, finger or pen. The box is `touch-none`, so the browser doesn't
+      // turn a finger's drag into a scroll and cancel the pointer mid-swing.
+      if (
+        dragPointerRef.current !== null ||
+        e.button !== 0 ||
+        !armBoxRef.current
+      )
         return;
 
       // Measure on every grab: scrolling, layout shifts and breakpoint
@@ -41,7 +47,7 @@ export default function ToneArmContainer() {
 
       e.currentTarget.setPointerCapture(e.pointerId);
       e.preventDefault();
-      isDraggingRef.current = true;
+      dragPointerRef.current = e.pointerId;
       setIsDragging(true);
       startArmDrag();
     },
@@ -50,7 +56,7 @@ export default function ToneArmContainer() {
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!isDraggingRef.current || !pivotRef.current) return;
+      if (dragPointerRef.current !== e.pointerId || !pivotRef.current) return;
       armRotation.set(
         armAngleFromPointer(pivotRef.current, e.clientX, e.clientY),
       );
@@ -58,16 +64,19 @@ export default function ToneArmContainer() {
     [armRotation],
   );
 
-  const handlePointerEnd = useCallback(() => {
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
-    setIsDragging(false);
-    endArmDrag();
-  }, [endArmDrag]);
+  const handlePointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (dragPointerRef.current !== e.pointerId) return;
+      dragPointerRef.current = null;
+      setIsDragging(false);
+      endArmDrag();
+    },
+    [endArmDrag],
+  );
 
   return (
     <div
-      className={`w-full h-full flex items-center justify-center overflow-visible select-none [container-type:size] ${
+      className={`w-full h-full flex items-center justify-center overflow-visible touch-none select-none [container-type:size] ${
         isDragging ? "cursor-grabbing" : "pointer-fine:cursor-grab"
       }`}
       style={{ position: "relative", zIndex: 50 }}
