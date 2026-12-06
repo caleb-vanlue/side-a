@@ -20,18 +20,33 @@ const GROOVE_SPACING = 0.55;
 const QUIET_DB = -40;
 const LOUD_DB = -13;
 
-interface Groove {
-  radius: number;
+const LEAD_IN_RADIUS = GROOVES.leadIn * UNITS;
+/** Where the lead-in groove starts, just inside the rim's inner line */
+const LEAD_IN_START = RIM_RADIUS - 1.8;
+/** The locked groove the lead-out ends in */
+const LOCKED_RADIUS = RUN_OUT_RADIUS - 2.5;
+
+interface Turn {
+  d: string;
   stroke: string;
   opacity: number;
   width: number;
 }
 
-interface TrackGap {
-  radius: number;
-}
-
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * One turn of a spiral, from `from` to `to` (radii, at 3 o'clock), as two half-circles.
+ * Each half-circle is exact for a spiral that steps in by the same amount every half
+ * turn, which is as close as the eye can tell at this pitch and far less markup than
+ * tracing the curve. It runs anticlockwise going in, so the clockwise-turning record
+ * carries the needle toward the label.
+ */
+function turn(from: number, to: number) {
+  const half = (from + to) / 2;
+  const arc = (a: number, b: number, x: number) => `A${round((a + b) / 2)} ${round((a + b) / 2)} 0 0 0 ${round(x)} 100`;
+  return `M${round(100 + from)} 100${arc(from, half, 100 - half)}${arc(half, to, 100 + to)}`;
+}
 
 /** Average loudness (0 quiet – 1 loud) of a stretch of a track, from its envelope */
 function loudness(trackIndex: number, from: number, to: number) {
@@ -49,41 +64,65 @@ function loudness(trackIndex: number, from: number, to: number) {
   return Math.max(0, Math.min(1, (db - QUIET_DB) / (LOUD_DB - QUIET_DB)));
 }
 
-// One band of fine grooves per track, outermost first, each as wide as its
-// track is long, shaded by how loud that stretch of the track is.
+// The side is one groove: in from the rim, around each track's band (as wide as its
+// track is long, shaded by how loud each turn is), across the gaps between tracks in a
+// single turn, and out through the dead wax to the locked groove. The lighter land
+// between its turns is drawn as a second spiral, half a pitch in.
 function buildGrooves() {
-  const grooves: Groove[] = [];
-  const gaps: TrackGap[] = [];
+  const turns: Turn[] = [];
+  const gaps: number[] = [];
+  const plain = (from: number, to: number): Turn => ({
+    d: turn(from, to),
+    stroke: "var(--vinyl-groove-dark)",
+    opacity: 0.5,
+    width: round(GROOVE_SPACING * 0.5),
+  });
+
+  turns.push(plain(LEAD_IN_START, LEAD_IN_RADIUS));
 
   TRACK_BANDS.forEach((band, trackIndex) => {
     const outer = band.outer * UNITS;
     const inner = band.inner * UNITS;
     const duration = bandDuration(trackIndex);
     const timeAt = (r: number) => ((outer - r) / (outer - inner)) * duration;
+    // A whole number of turns, so the groove leaves the band where it entered
+    const count = Math.max(1, Math.round((outer - inner) / (GROOVE_SPACING * 2)));
+    const pitch = (outer - inner) / count;
 
-    for (let r = outer, i = 0; r > inner; r -= GROOVE_SPACING, i++) {
-      const level = loudness(trackIndex, timeAt(r), timeAt(Math.max(inner, r - GROOVE_SPACING)));
+    for (let i = 0; i < count; i++) {
+      const from = outer - i * pitch;
+      const level = loudness(trackIndex, timeAt(from), timeAt(from - pitch));
       // A deterministic wobble on top, so even a steady passage doesn't look machined
-      const wobble = 0.1 * Math.abs(Math.sin(r * 12.9898));
-      grooves.push({
-        radius: round(r),
-        stroke: i % 2 === 0 ? "var(--vinyl-groove-light)" : "var(--vinyl-groove-dark)",
-        // Rounded because Math.sin and Math.log10 can differ in the last digit
-        // between Node and the browser, which breaks hydration.
+      const wobble = 0.1 * Math.abs(Math.sin(from * 12.9898));
+      // Rounded because Math.sin and Math.log10 can differ in the last digit
+      // between Node and the browser, which breaks hydration.
+      const shade = {
         opacity: round(0.3 + 0.5 * level + wobble),
         width: round(GROOVE_SPACING * (0.4 + 0.2 * level)),
-      });
+      };
+      turns.push({ d: turn(from, from - pitch), stroke: "var(--vinyl-groove-dark)", ...shade });
+      if (i < count - 1) {
+        turns.push({
+          d: turn(from - pitch / 2, from - pitch * 1.5),
+          stroke: "var(--vinyl-groove-light)",
+          ...shade,
+        });
+      }
     }
+
     if (trackIndex < TRACK_BANDS.length - 1) {
-      gaps.push({ radius: round(inner - TRACK_GAP / 2) });
+      gaps.push(round(inner - TRACK_GAP / 2));
+      turns.push(plain(inner, inner - TRACK_GAP));
     }
   });
 
-  return { grooves, gaps };
+  turns.push({ ...plain(RUN_OUT_RADIUS, LOCKED_RADIUS), stroke: "var(--vinyl-lead-out)" });
+
+  return { turns, gaps };
 }
 
 const VinylGrooves = React.memo(() => {
-  const { grooves, gaps } = React.useMemo(buildGrooves, []);
+  const { turns, gaps } = React.useMemo(buildGrooves, []);
 
   return (
     <svg
@@ -116,12 +155,23 @@ const VinylGrooves = React.memo(() => {
         strokeWidth="0.4"
       />
 
-      {grooves.map((groove, i) => (
+      {/* Smooth, glossier gaps between tracks, under the groove that crosses them */}
+      {gaps.map((radius, i) => (
         <circle
           key={i}
           cx="100"
           cy="100"
-          r={groove.radius}
+          r={radius}
+          fill="none"
+          stroke="var(--vinyl-gap)"
+          strokeWidth={TRACK_GAP}
+        />
+      ))}
+
+      {turns.map((groove, i) => (
+        <path
+          key={i}
+          d={groove.d}
           fill="none"
           stroke={groove.stroke}
           strokeWidth={groove.width}
@@ -129,24 +179,11 @@ const VinylGrooves = React.memo(() => {
         />
       ))}
 
-      {/* Smooth, glossier gaps between tracks */}
-      {gaps.map((gap, i) => (
-        <circle
-          key={i}
-          cx="100"
-          cy="100"
-          r={gap.radius}
-          fill="none"
-          stroke="var(--vinyl-gap)"
-          strokeWidth={TRACK_GAP}
-        />
-      ))}
-
-      {/* Lead-out spiral and locked groove in the dead wax */}
+      {/* The locked groove the lead-out ends in, and the ring at the label's edge */}
       <circle
         cx="100"
         cy="100"
-        r={RUN_OUT_RADIUS - 2.5}
+        r={LOCKED_RADIUS}
         fill="none"
         stroke="var(--vinyl-lead-out)"
         strokeWidth="0.3"
