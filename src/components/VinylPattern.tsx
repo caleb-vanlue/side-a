@@ -7,11 +7,11 @@ import React from "react";
 // The record rotates as one layer, so a pattern is drawn once and then only spins.
 
 const DISC_RADIUS = 99.4;
-/** How much bigger splatter is drawn in the pill's miniature */
-const PREVIEW_SPOT_SCALE = 2.5;
-const round = (n: number) => Math.round(n * 100) / 100;
+// Coordinates are rounded: Math.cos and Math.sin can differ in the last digit between Node
+// and the browser, which would break hydration.
+const round = (n: number) => Math.round(n * 10) / 10;
 
-/** A small seeded generator, so the splatter is the same on the server and in the browser */
+/** A small seeded generator, so a pattern is the same on the server and in the browser */
 function seeded(seed: number) {
   let state = seed;
   return () => {
@@ -22,59 +22,153 @@ function seeded(seed: number) {
   };
 }
 
-interface Spot {
-  /** Degrees around the record, and distance from its centre, in viewBox units */
-  angle: number;
-  radius: number;
-  size: number;
-  /** Specks thrown off a big spot: degrees around it, and how far out */
-  specks: { angle: number; distance: number; size: number }[];
-}
+type Point = [number, number];
 
-// Splatter in the grooved area. Placed with rotate() rather than sin and cos, which can
-// differ in the last digit between Node and the browser and break hydration.
-const SPOTS: Spot[] = (() => {
-  const random = seeded(20000905);
-  return Array.from({ length: 54 }, () => {
-    const angle = round(random() * 360);
-    const radius = round(38 + random() * 57);
-    const big = random() < 0.25;
-    const size = round(big ? 1.6 + random() * 2.6 : 0.4 + random() * 1.1);
-    const specks = big
-      ? Array.from({ length: 3 }, () => ({
-          angle: round(random() * 360),
-          distance: round(size + 0.6 + random() * 2.4),
-          size: round(0.25 + random() * 0.5),
-        }))
-      : [];
-    return { angle, radius, size, specks };
-  });
-})();
-
-/** Tapering spiral arms, from the label's edge out past the rim */
-function spiralArms(count: number, width: number, twist: number, offset: number) {
-  const paths: string[] = [];
-  for (let k = 0; k < count; k++) {
-    const start = offset + (2 * Math.PI * k) / count;
-    const left: string[] = [];
-    const right: string[] = [];
-    for (let r = 34; r <= 99; r += 1.5) {
-      const t = (r - 34) / 65;
-      const angle = start + twist * Math.pow(t, 0.85);
-      const half = (width * Math.pow(1 - t, 0.8) + 0.5) / r;
-      // Rounded because Math.cos and Math.pow can differ in the last digit between Node
-      // and the browser, which breaks hydration.
-      left.push(`${round(100 + r * Math.cos(angle + half))},${round(100 + r * Math.sin(angle + half))}`);
-      right.push(`${round(100 + r * Math.cos(angle - half))},${round(100 + r * Math.sin(angle - half))}`);
-    }
-    const outline = [...left, ...right.reverse()];
-    paths.push(`M ${outline[0]} L ${outline.slice(1).join(" ")} Z`);
+/**
+ * A smooth closed outline through the midpoints of a ring of points. Written with
+ * relative coordinates in tenths, which is about a third less markup than absolute ones
+ * for shapes this small, and there are a few hundred of them in every page.
+ */
+function closedPath(points: Point[]) {
+  const count = points.length;
+  // Whole tenths, so the steps between points are exact
+  const tenths = points.map(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
+  const mid = (a: number[], b: number[]) => [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)];
+  const write = (n: number) => (n < 0 ? "-" : " ") + String(Math.abs(n) / 10).replace(/^0\./, ".");
+  let at = mid(tenths[count - 1], tenths[0]);
+  let d = `M${at[0] / 10} ${at[1] / 10}`;
+  for (let i = 0; i < count; i++) {
+    const control = tenths[i];
+    const next = mid(control, tenths[(i + 1) % count]);
+    d += `q${[control[0] - at[0], control[1] - at[1], next[0] - at[0], next[1] - at[1]].map(write).join("").trim()}`;
+    at = next;
   }
-  return paths.join(" ");
+  return `${d}z`;
 }
 
-const WIDE_ARMS = spiralArms(4, 11, 2.6, 0.3);
-const THIN_ARMS = spiralArms(4, 3.2, 2.6, 0.3 + Math.PI / 4);
+/**
+ * One chip of vinyl after the press: a lumpy blob, stretched along the radius it was
+ * pushed out on. `stretch` is how far its tail runs.
+ */
+function chip(
+  random: () => number,
+  angle: number,
+  radius: number,
+  size: number,
+  stretch: number,
+  lumps: number
+) {
+  // Most tails run outward, the way the vinyl flowed
+  const tail = random() < 0.8 ? 1 : -1;
+  const points: Point[] = [];
+  for (let i = 0; i < lumps; i++) {
+    const around = (2 * Math.PI * i) / lumps;
+    const reach = size * (0.62 + 0.76 * random());
+    let along = Math.cos(around) * reach;
+    let across = Math.sin(around) * reach;
+    const tailward = Math.cos(around) * tail;
+    if (tailward > 0) {
+      along *= stretch;
+      across *= 1 - 0.55 * tailward;
+    }
+    const r = Math.max(1, radius + along);
+    const a = angle + across / r;
+    points.push([100 + r * Math.cos(a), 100 + r * Math.sin(a)]);
+  }
+  return closedPath(points);
+}
+
+/**
+ * Splatter as a press leaves it: uneven, bunched in places, mostly small chips with a few
+ * big blots and long thin streaks, and flecks thrown off the bigger ones. Returns one
+ * path per color. `scale` enlarges the chips for the pill's miniature.
+ */
+function splatter(seed: number, count: number, scale: number, flecks: boolean) {
+  const random = seeded(seed);
+  // Roughly normal, from arithmetic only
+  const spread = () => (random() + random() + random() + random() - 2) / 0.58;
+  const bunches = Array.from({ length: 7 }, () => random() * Math.PI * 2);
+  const paths: [string, string] = ["", ""];
+
+  for (let i = 0; i < count; i++) {
+    const angle =
+      random() < 0.5
+        ? bunches[Math.floor(random() * bunches.length)] + spread() * 0.3
+        : random() * Math.PI * 2;
+    // Denser toward the rim. sqrt(u * sqrt(u)) is u^0.75 without Math.pow, which isn't
+    // guaranteed to round the same everywhere.
+    const u = random();
+    const radius = 16 + 84 * Math.sqrt(u * Math.sqrt(u));
+    const color = random() < 0.55 ? 0 : 1;
+    const kind = random();
+    let size: number;
+    let stretch: number;
+    let lumps = 10;
+    if (kind < 0.12) {
+      size = 0.25 + random() * 0.5;
+      stretch = 7 + random() * 12;
+    } else if (kind > 0.93) {
+      size = 2.6 + random() * 3.6;
+      stretch = 1.2 + random() * 1.4;
+      lumps = 18;
+    } else {
+      const v = random();
+      size = 0.25 + v * v * 1.9;
+      stretch = 1.3 + random() * 2.4 + (radius / 100) * 2.2;
+    }
+    size *= scale;
+    paths[color] += chip(random, angle, radius, size, stretch, lumps);
+
+    if (flecks && size > 1.4) {
+      const thrown = 2 + Math.floor(random() * 5);
+      for (let j = 0; j < thrown; j++) {
+        const distance = (random() < 0.75 ? 1 : -0.6) * (size * stretch * 0.8 + random() * 7);
+        paths[color] += chip(
+          random,
+          angle + spread() * (size / radius) * 1.2,
+          radius + distance,
+          0.15 + random() * 0.4,
+          1.5 + random() * 4,
+          6
+        );
+      }
+    }
+  }
+  return paths;
+}
+
+const SPLATTER = splatter(905, 170, 1, true);
+// The miniature is about 32px across: fewer, bigger chips, and no flecks
+const PREVIEW_SPLATTER = splatter(905, 30, 3, false);
+
+/**
+ * Half & Half: two pucks pressed side by side. The second color fills one side of a seam
+ * that wanders through the centre, with fingers of it pulled across.
+ */
+const SPLIT = (() => {
+  const random = seeded(6);
+  const phase = [random() * 6.28, random() * 6.28, random() * 6.28];
+  const seam: string[] = [];
+  for (let y = -10; y <= 210; y += 3) {
+    const x =
+      100 +
+      5 * Math.sin(y * 0.045 + phase[0]) +
+      3 * Math.sin(y * 0.11 + phase[1]) +
+      1.5 * Math.sin(y * 0.27 + phase[2]);
+    seam.push(`${round(x)} ${y}`);
+  }
+  let fingers = "";
+  for (let i = 0; i < 40; i++) {
+    const y = random() * 200;
+    const v = random();
+    const length = 4 + v * v * 26;
+    const side = random() < 0.5 ? 1 : -1;
+    const half = 0.4 + random() * 1.6;
+    const tipY = y + (random() - 0.5) * 6;
+    fingers += `M${100 - side * 3} ${round(y - half)}L${round(100 + side * length)} ${round(tipY)}L${100 - side * 3} ${round(y + half)}Z`;
+  }
+  return { half: `M${seam.join("L")}L230 210L230 -10Z`, fingers };
+})();
 
 /** Fractal smoke, swirled by a second noise, filled with one pattern color */
 function SmokeFilter({ id, seed, color }: { id: string; seed: number; color: string }) {
@@ -101,7 +195,7 @@ function SmokeFilter({ id, seed, color }: { id: string; seed: number; color: str
 interface VinylPatternProps {
   /**
    * "preview" is the now-spinning pill's miniature, about 32px across: the splatter is
-   * drawn bigger and without its specks, which would vanish at that size.
+   * fewer, bigger chips without flecks, which would vanish at that size.
    */
   size?: "record" | "preview";
 }
@@ -127,16 +221,17 @@ const VinylPattern = React.memo<VinylPatternProps>(({ size = "record" }) => {
         </clipPath>
         <SmokeFilter id={`${uid}-smoke-a`} seed={4} color="var(--vinyl-pattern-a)" />
         <SmokeFilter id={`${uid}-smoke-b`} seed={19} color="var(--vinyl-pattern-b)" />
-        <filter id={`${uid}-swirl`} x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="soft" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves={2} seed={3} result="ripple" />
-          <feDisplacementMap in="soft" in2="ripple" scale={7} xChannelSelector="R" yChannelSelector="G" />
+        {/* Roughens the chips' edges, so no two outlines look drawn */}
+        <filter id={`${uid}-rough`} x="-20" y="-20" width="240" height="240" filterUnits="userSpaceOnUse">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves={2} seed={8} result="grain" />
+          <feDisplacementMap in="SourceGraphic" in2="grain" scale={2.4} xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        <radialGradient id={`${uid}-core`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" style={{ stopColor: "var(--vinyl-pattern-core)" }} />
-          <stop offset="55%" style={{ stopColor: "var(--vinyl-pattern-core)" }} />
-          <stop offset="100%" style={{ stopColor: "var(--vinyl-pattern-core)", stopOpacity: 0 }} />
-        </radialGradient>
+        {/* Softens and wanders the seam between the two halves */}
+        <filter id={`${uid}-seam`} x="-20" y="-20" width="240" height="240" filterUnits="userSpaceOnUse">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="soft" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={21} result="drift" />
+          <feDisplacementMap in="soft" in2="drift" scale={9} xChannelSelector="R" yChannelSelector="G" />
+        </filter>
       </defs>
 
       {/* Galaxy: two smokes, the second under the first */}
@@ -145,39 +240,19 @@ const VinylPattern = React.memo<VinylPatternProps>(({ size = "record" }) => {
         <rect x="-30" y="-30" width="260" height="260" filter={ref("smoke-a")} />
       </g>
 
-      {/* Clear Splatter */}
+      {/* Clear Splatter: chips smashed outward by the press */}
       <g data-vinyl-pattern="splatter" clipPath={ref("disc")}>
-        {SPOTS.map((spot, i) => (
-          <g
-            key={i}
-            transform={`rotate(${spot.angle} 100 100)`}
-            fill={i % 2 === 0 ? "var(--vinyl-pattern-a)" : "var(--vinyl-pattern-b)"}
-          >
-            <circle
-              cx={100 + spot.radius}
-              cy="100"
-              r={preview ? round(spot.size * PREVIEW_SPOT_SCALE) : spot.size}
-            />
-            {!preview &&
-              spot.specks.map((speck, j) => (
-                <circle
-                  key={j}
-                  cx={round(100 + spot.radius + speck.distance)}
-                  cy="100"
-                  r={speck.size}
-                  transform={`rotate(${speck.angle} ${100 + spot.radius} 100)`}
-                />
-              ))}
-          </g>
-        ))}
+        <g filter={preview ? undefined : ref("rough")}>
+          <path d={(preview ? PREVIEW_SPLATTER : SPLATTER)[0]} fill="var(--vinyl-pattern-a)" />
+          <path d={(preview ? PREVIEW_SPLATTER : SPLATTER)[1]} fill="var(--vinyl-pattern-b)" />
+        </g>
       </g>
 
-      {/* Whirlpool: a colored core, swirled out in wide and thin arms */}
-      <g data-vinyl-pattern="swirl" clipPath={ref("disc")}>
-        <circle cx="100" cy="100" r="64" fill={ref("core")} />
-        <g filter={ref("swirl")}>
-          <path d={WIDE_ARMS} fill="var(--vinyl-pattern-a)" />
-          <path d={THIN_ARMS} fill="var(--vinyl-pattern-b)" />
+      {/* Half & Half: the second color on one side of a wandering seam */}
+      <g data-vinyl-pattern="split" clipPath={ref("disc")}>
+        <g filter={ref("seam")} fill="var(--vinyl-pattern-a)">
+          <path d={SPLIT.half} />
+          <path d={SPLIT.fingers} opacity="0.7" />
         </g>
       </g>
     </svg>

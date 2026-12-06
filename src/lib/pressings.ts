@@ -9,11 +9,14 @@
  * by the same stylesheet.
  */
 
-export type PressingPattern = "smoke" | "splatter" | "swirl";
+export type PressingPattern = "smoke" | "splatter" | "split";
 
 export interface PressingCut {
-  /** The vinyl itself, centre to edge. Translucent pressings carry their alpha here. */
-  disc: { center: string; edge: string };
+  /**
+   * The vinyl itself, centre to edge. Translucent pressings carry their alpha here. `rim`
+   * is laid over the outer edge, where see-through vinyl is thickest and so deepest.
+   */
+  disc: { center: string; edge: string; rim?: string };
   /** Alternate grooves: the land catching light, and the groove in shadow */
   groove: { light: string; dark: string };
   /** The smooth, glossier bands between tracks */
@@ -24,8 +27,8 @@ export interface PressingCut {
   leadOut: string;
   /** The hand-etched matrix number */
   etch: string;
-  /** Pattern colors: smoke and splatter use a and b; the swirl adds its core */
-  pattern?: { a: string; b: string; core?: string };
+  /** Pattern colors: smoke and splatter use a and b; the split's second half is a */
+  pattern?: { a: string; b?: string };
   /** The label's paper (centre, middle, edge) and its printing */
   label: { paper: [string, string, string]; ink: string };
 }
@@ -69,24 +72,32 @@ export const PRESSINGS: readonly Pressing[] = [
     },
   },
   {
-    id: "sea-glass",
-    name: "Sea Glass",
+    id: "coke-bottle",
+    name: "Coke Bottle",
     day: {
-      disc: { center: "rgba(151, 214, 201, 0.82)", edge: "rgba(95, 178, 165, 0.82)" },
-      groove: { light: "#cdf2ea", dark: "#2c786d" },
-      gap: "#4c9c90",
-      rim: { outer: "#b3e5db", inner: "#2a6f65" },
-      leadOut: "#3a8579",
+      disc: {
+        center: "rgba(198, 238, 222, 0.36)",
+        edge: "rgba(150, 218, 198, 0.48)",
+        rim: "rgba(46, 138, 118, 0.88)",
+      },
+      groove: { light: "rgba(255, 255, 255, 0.6)", dark: "rgba(24, 110, 94, 0.45)" },
+      gap: "rgba(24, 110, 94, 0.2)",
+      rim: { outer: "rgba(214, 246, 236, 0.9)", inner: "rgba(24, 100, 86, 0.7)" },
+      leadOut: "rgba(24, 110, 94, 0.45)",
       etch: "#2a6f65",
       label: { paper: NAVY_PAPER, ink: CREAM_INK },
     },
     night: {
-      disc: { center: "rgba(34, 127, 124, 0.92)", edge: "rgba(14, 74, 80, 0.92)" },
-      groove: { light: "#349d99", dark: "#042a2f" },
-      gap: "#07363b",
-      rim: { outer: "#46b2ad", inner: "#03252a" },
-      leadOut: "#062f34",
-      etch: "#5cc0bb",
+      disc: {
+        center: "rgba(70, 180, 158, 0.3)",
+        edge: "rgba(40, 146, 130, 0.46)",
+        rim: "rgba(6, 60, 60, 0.92)",
+      },
+      groove: { light: "rgba(180, 246, 230, 0.24)", dark: "rgba(0, 22, 24, 0.45)" },
+      gap: "rgba(0, 22, 24, 0.3)",
+      rim: { outer: "rgba(120, 220, 200, 0.7)", inner: "rgba(0, 26, 28, 0.7)" },
+      leadOut: "rgba(150, 230, 212, 0.3)",
+      etch: "rgba(150, 230, 212, 0.5)",
       label: { paper: CREAM_PAPER, ink: "#0e4a50" },
     },
   },
@@ -141,9 +152,9 @@ export const PRESSINGS: readonly Pressing[] = [
     },
   },
   {
-    id: "whirlpool",
-    name: "Whirlpool",
-    pattern: "swirl",
+    id: "half-half",
+    name: "Half & Half",
+    pattern: "split",
     day: {
       disc: { center: "#f2e8d1", edge: "#e4d6b6" },
       groove: { light: "rgba(255, 255, 255, 0.4)", dark: "rgba(60, 30, 0, 0.22)" },
@@ -151,7 +162,7 @@ export const PRESSINGS: readonly Pressing[] = [
       rim: { outer: "#c9b68a", inner: "rgba(60, 30, 0, 0.25)" },
       leadOut: "rgba(60, 30, 0, 0.3)",
       etch: "#7a5a2a",
-      pattern: { a: "rgba(224, 138, 30, 0.9)", b: "rgba(194, 47, 58, 0.85)", core: "#f3b443" },
+      pattern: { a: "#e58a1f" },
       label: { paper: CREAM_PAPER, ink: "#7a3f06" },
     },
     night: {
@@ -161,11 +172,37 @@ export const PRESSINGS: readonly Pressing[] = [
       rim: { outer: "#2c4a55", inner: "#03080b" },
       leadOut: "#1b3640",
       etch: "#4f7f88",
-      pattern: { a: "rgba(63, 181, 174, 0.9)", b: "rgba(233, 207, 150, 0.85)", core: "#227f7c" },
+      pattern: { a: "#35a9a3" },
       label: { paper: ["#143340", "#0d2530", "#06141b"], ink: GOLD_INK },
     },
   },
+  {
+    id: "black",
+    name: "Black",
+    day: {
+      disc: { center: "#1d1e23", edge: "#0a0a0c" },
+      groove: { light: "rgba(255, 255, 255, 0.11)", dark: "rgba(0, 0, 0, 0.55)" },
+      gap: "rgba(0, 0, 0, 0.5)",
+      rim: { outer: "#3c3d43", inner: "#050506" },
+      leadOut: "#2a2b31",
+      etch: "#6b6c74",
+      label: { paper: NAVY_PAPER, ink: CREAM_INK },
+    },
+    night: {
+      disc: { center: "#1d1e23", edge: "#0a0a0c" },
+      groove: { light: "rgba(255, 255, 255, 0.11)", dark: "rgba(0, 0, 0, 0.55)" },
+      gap: "rgba(0, 0, 0, 0.5)",
+      rim: { outer: "#3c3d43", inner: "#050506" },
+      leadOut: "#2a2b31",
+      etch: "#6b6c74",
+      label: { paper: ["#24262f", "#1a1c23", "#0c0d11"], ink: GOLD_INK },
+    },
+  },
 ];
+
+/** The disc's fill, shared by the record and the pill's miniature */
+export const DISC_BACKGROUND =
+  "radial-gradient(circle closest-side, transparent 88%, var(--vinyl-disc-rim) 100%), radial-gradient(circle, var(--vinyl-disc-center) 0%, var(--vinyl-disc-edge) 100%)";
 
 export const PRESSING_STORAGE_KEY = "pressing";
 
@@ -182,6 +219,7 @@ function cutVariables(cut: PressingCut) {
   const vars: Record<string, string> = {
     "--vinyl-disc-center": cut.disc.center,
     "--vinyl-disc-edge": cut.disc.edge,
+    "--vinyl-disc-rim": cut.disc.rim ?? "transparent",
     "--vinyl-groove-light": cut.groove.light,
     "--vinyl-groove-dark": cut.groove.dark,
     "--vinyl-gap": cut.gap,
@@ -196,8 +234,7 @@ function cutVariables(cut: PressingCut) {
   };
   if (cut.pattern) {
     vars["--vinyl-pattern-a"] = cut.pattern.a;
-    vars["--vinyl-pattern-b"] = cut.pattern.b;
-    if (cut.pattern.core) vars["--vinyl-pattern-core"] = cut.pattern.core;
+    if (cut.pattern.b) vars["--vinyl-pattern-b"] = cut.pattern.b;
   }
   return Object.entries(vars)
     .map(([name, value]) => `${name}:${value}`)

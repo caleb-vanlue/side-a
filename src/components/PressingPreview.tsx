@@ -1,5 +1,6 @@
 import React from "react";
 import VinylPattern from "./VinylPattern";
+import { DISC_BACKGROUND } from "../lib/pressings";
 
 interface PressingPreviewProps {
   className?: string;
@@ -15,8 +16,7 @@ const PressingPreview = React.memo<PressingPreviewProps>(({ className = "" }) =>
     aria-hidden="true"
     className={`relative block overflow-hidden rounded-full ${className}`}
     style={{
-      background:
-        "radial-gradient(circle, var(--vinyl-disc-center) 0%, var(--vinyl-disc-edge) 100%)",
+      background: DISC_BACKGROUND,
       // The rim, so a clear pressing still has an edge on the pill
       boxShadow: "inset 0 0 0 1px var(--vinyl-rim)",
     }}
