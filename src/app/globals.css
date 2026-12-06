@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Side A's design system (docs/adr/0001-the-design-pass.md).
-   Day first, with a night mode. Fab's feel (buttons that press, round pills, 20 px cards,
-   fades instead of hard edges) and Fifty Thirds' manners (Archivo for reading, a light
+   Day first, with a night mode. Fab's feel (buttons that press, fades instead of hard
+   edges), the old site's frosted glass (docs/adr/0004-the-refinement.md) and Fifty Thirds' manners (Archivo for reading, a light
    handwritten aside for the jokes), with Side A's own colors: vinyl, cream ink and the
    record label's navy as the one accent. */
 
@@ -25,6 +25,11 @@
   --sa-accent-text: #355187;
   --sa-wash: rgba(20, 24, 33, 0.04);
   --sa-shadow: rgba(60, 48, 20, 0.18);
+  /* Frosted glass: cards, chips and quiet controls let the playing gradient through */
+  --sa-glass: rgba(255, 255, 255, 0.5);
+  --sa-glass-edge: rgba(255, 255, 255, 0.7);
+  --sa-glass-ring: rgba(20, 24, 33, 0.08);
+  --sa-glass-shadow: rgba(0, 0, 0, 0.08);
   /* The tone arm as it has always been */
   --sa-arm: #3a3a3a;
   --sa-arm-dark: #2a2a2a;
@@ -50,6 +55,11 @@
   --sa-accent-text: #e9cf96;
   --sa-wash: rgba(241, 232, 208, 0.08);
   --sa-shadow: rgba(4, 8, 20, 0.5);
+  /* Night's glass is a faint cream tint; white frost goes gray on navy */
+  --sa-glass: rgba(241, 232, 208, 0.07);
+  --sa-glass-edge: rgba(241, 232, 208, 0.16);
+  --sa-glass-ring: rgba(4, 8, 20, 0.3);
+  --sa-glass-shadow: rgba(4, 8, 20, 0.4);
   /* The tone arm: today's shapes, in brushed cream metal so they read on the navy */
   --sa-arm: #cfc8b6;
   --sa-arm-dark: #8d877a;
@@ -73,6 +83,10 @@
   --sa-accent-deep: #b08e00;
   --sa-on-accent: #130f2a;
   --sa-accent-text: #9eadff;
+  --sa-glass: rgba(255, 255, 255, 0.06);
+  --sa-glass-edge: rgba(255, 255, 255, 0.14);
+  --sa-glass-ring: rgba(0, 0, 0, 0.3);
+  --sa-glass-shadow: rgba(0, 0, 0, 0.35);
   --fab-sun-1: #3a2a8c;
   --fab-sun-2: #7c4bd6;
   --fab-sun-3: #ff5f5a;
@@ -92,6 +106,10 @@
   --sa-muted: #575181;
   --sa-on-accent: #16123a;
   --sa-accent-text: #3644c4;
+  --sa-glass: rgba(255, 255, 255, 0.5);
+  --sa-glass-edge: rgba(255, 255, 255, 0.7);
+  --sa-glass-ring: rgba(22, 18, 58, 0.08);
+  --sa-glass-shadow: rgba(22, 18, 58, 0.08);
   --fab-sun-1: #9aa8ff;
   --fab-sun-2: #5ef0d8;
   --fab-sun-3: #c2f57a;
@@ -111,6 +129,31 @@
   --sa-accent-deep: #006b8f;
   --sa-on-accent: #0d1117;
   --sa-accent-text: #00a4dc;
+  --sa-glass: rgba(255, 255, 255, 0.06);
+  --sa-glass-edge: rgba(255, 255, 255, 0.14);
+  --sa-glass-ring: rgba(0, 0, 0, 0.3);
+  --sa-glass-shadow: rgba(0, 0, 0, 0.35);
+  background: var(--sa-ground);
+  color: var(--sa-text);
+  color-scheme: dark;
+}
+.label-room {
+  /* "Say hi" is printed like the record label in both themes: navy paper, cream ink */
+  --sa-ground: #1c3459;
+  --sa-surface: #24406b;
+  --sa-line: #2f4a78;
+  --sa-edge: #2f4a78;
+  --sa-outline: #9cb1d4;
+  --sa-text: #f1e8d0;
+  --sa-muted: #c4d1e7;
+  --sa-accent: #f1e8d0;
+  --sa-accent-deep: #b8a77f;
+  --sa-on-accent: #1c3459;
+  --sa-accent-text: #e9cf96;
+  --sa-glass: rgba(241, 232, 208, 0.07);
+  --sa-glass-edge: rgba(241, 232, 208, 0.3);
+  --sa-glass-ring: rgba(4, 8, 20, 0.3);
+  --sa-glass-shadow: rgba(4, 8, 20, 0.3);
   background: var(--sa-ground);
   color: var(--sa-text);
   color-scheme: dark;
@@ -133,7 +176,7 @@
   --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-hand: var(--font-handwriting), cursive;
 
-  --radius-card: 20px;
+  --radius-card: 10px;
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -230,15 +273,27 @@
     line-height: 1.05;
   }
 
-  .sa-card {
-    background: var(--sa-surface);
+  /* Frosted glass, as on the old site. Cards skip the blur: nothing but the smooth
+     gradient is ever behind them, and a page of blurred cards is slow to scroll. */
+  .sa-card,
+  .sa-glass {
+    background: var(--sa-glass);
     border-radius: var(--radius-card);
+    box-shadow:
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-glass-ring),
+      0 4px 30px var(--sa-glass-shadow);
+  }
+  /* Over things that scroll underneath: the player's tray and the now-spinning strip */
+  .sa-glass {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
   }
 
-  /* Buttons press like Fab's. Full lift (4 px) for the one main action, soft lift (2 px)
-     for the rest. Press sinks into place; release springs back. Transform and shadow only. */
+  /* Buttons press like Fab's. A 3 px lift for the one main action; the rest are glass.
+     Press sinks into place; release springs back. Transform and shadow only. */
   .sa-btn {
-    --lift: 4px;
+    --lift: 3px;
     --side: var(--sa-accent-deep);
     position: relative;
     display: inline-flex;
@@ -248,7 +303,7 @@
     min-height: 48px;
     padding: 0 24px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     font-weight: 700;
     font-size: 1rem;
@@ -282,24 +337,26 @@
     transition-timing-function: ease-out;
   }
   .sa-btn-soft {
-    --lift: 2px;
-    --side: var(--sa-edge);
-    background: transparent;
+    --lift: 1px;
+    background: var(--sa-glass);
     color: var(--sa-text);
     box-shadow:
-      inset 0 0 0 1.5px var(--sa-outline),
-      0 var(--lift) 0 var(--side);
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-glass-ring),
+      0 4px 30px var(--sa-glass-shadow);
   }
   @media (hover: hover) {
     .sa-btn-soft:hover {
       box-shadow:
-        inset 0 0 0 1.5px var(--sa-outline),
-        0 calc(var(--lift) + 1px) 0 var(--side);
+        inset 0 0 0 1px var(--sa-glass-edge),
+        0 0 0 1px var(--sa-outline),
+        0 4px 30px var(--sa-glass-shadow);
     }
   }
   .sa-btn-soft:active {
     box-shadow:
-      inset 0 0 0 1.5px var(--sa-outline),
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-outline),
       inset 0 2px 4px rgba(0, 0, 0, 0.2);
   }
   .sa-btn-sm {
@@ -339,17 +396,20 @@
     text-underline-offset: 0.18em;
   }
 
-  /* Round icon buttons press in. */
+  /* Icon buttons are small glass tiles that press in. */
   .sa-icon-btn {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--sa-surface);
+    background: var(--sa-glass);
+    box-shadow:
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-glass-ring);
     color: var(--sa-text);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -366,32 +426,37 @@
     transform: none;
   }
 
-  /* Chips: one neutral style. A technology keeps its color only as its icon. */
+  /* Chips: one neutral style, a small glass label. A technology keeps its color only as its icon. */
   .sa-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 30px;
-    padding: 0 12px;
-    border-radius: 999px;
-    font-size: 0.875rem;
+    min-height: 26px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
     font-weight: 600;
-    background: var(--sa-line);
+    background: var(--sa-glass);
+    box-shadow:
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-glass-ring);
     color: var(--sa-text);
     text-decoration: none;
   }
   a.sa-chip:hover {
-    box-shadow: inset 0 0 0 1px var(--sa-outline);
+    box-shadow:
+      inset 0 0 0 1px var(--sa-glass-edge),
+      0 0 0 1px var(--sa-outline);
   }
 
-  /* A choice you can turn on: outline when off, pressed in when on. */
+  /* A choice you can turn on: outline when off, filled with the accent when on. */
   .sa-choice {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
     padding: 0 14px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 6px;
     font: inherit;
     font-size: 0.875rem;
     font-weight: 600;
@@ -406,55 +471,49 @@
     transition-duration: 60ms;
   }
   .sa-choice[aria-pressed="true"] {
-    background: var(--sa-line);
-    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+    background: var(--sa-accent);
+    color: var(--sa-on-accent);
+    box-shadow: none;
   }
 
-  /* The segmented pill: tabs whose chosen side is pressed in. */
+  /* Tabs on a rule: the chosen one is underlined in the accent. */
   .sa-seg {
-    display: inline-flex;
+    display: flex;
     max-width: 100%;
-    padding: 4px;
-    gap: 2px;
-    border-radius: 999px;
-    background: var(--sa-line);
+    gap: 28px;
+    box-shadow: inset 0 -1px 0 var(--sa-line);
   }
   .sa-seg > button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 0 18px;
+    min-height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: 999px;
     font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     background: transparent;
     color: var(--sa-muted);
     cursor: pointer;
     white-space: nowrap;
-    transition: transform 200ms cubic-bezier(0.3, 1.35, 0.5, 1);
+    transition: color 150ms ease-out;
   }
-  .sa-seg > button:active {
-    transform: scale(0.96);
+  .sa-seg > button:hover {
+    color: var(--sa-text);
   }
   .sa-seg > button[aria-selected="true"] {
-    background: var(--sa-surface);
     color: var(--sa-text);
-    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 -3px 0 var(--sa-accent-text);
   }
-  /* On a phone the tabs share the row, so the last one never hides off the edge */
+  /* On a phone the tabs sit closer, so the last one never hides off the edge */
   @media (max-width: 480px) {
     .sa-seg {
-      display: flex;
+      gap: 20px;
     }
     .sa-seg > button {
-      flex: 1 1 auto;
-      justify-content: center;
       gap: 6px;
-      padding: 0 10px;
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
     }
   }
 
@@ -463,7 +522,7 @@
     min-height: 44px;
     padding: 0 14px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 8px;
     font: inherit;
     font-size: 0.9375rem;
     background: var(--sa-surface);
@@ -477,7 +536,7 @@
   /* A screenshot in a browser frame */
   .sa-frame {
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 8px;
     box-shadow:
       0 0 0 1px rgba(127, 127, 127, 0.25),
       0 24px 48px var(--sa-shadow);

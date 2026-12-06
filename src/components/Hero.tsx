@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { FaGithub, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaEnvelope, FaGithub, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { SiLetterboxd } from "react-icons/si";
 import { Button } from "./ui";
 import { CONTACT } from "../lib/constants";
@@ -99,8 +99,8 @@ export default function Hero() {
           <button type="button" onClick={goPrev} className="sa-icon-btn" aria-label="Previous photo">
             <FaChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="sa-kicker min-w-[88px] text-center text-ink" aria-live="polite">
-            A{currentIndex + 1} of {PHOTOS.length}
+          <span className="min-w-[72px] text-center text-[15px] font-semibold tabular-nums" aria-live="polite">
+            {currentIndex + 1} of {PHOTOS.length}
           </span>
           <button type="button" onClick={goNext} className="sa-icon-btn" aria-label="Next photo">
             <FaChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,7 +134,11 @@ export default function Hero() {
           >
             Resume
           </Button>
-          <Button href={`mailto:${CONTACT.EMAIL}`} variant="soft">
+          <Button
+            href={`mailto:${CONTACT.EMAIL}`}
+            variant="soft"
+            icon={<FaEnvelope className="h-4 w-4" />}
+          >
             Email me
           </Button>
           <span className="hidden h-7 w-px bg-line sm:block" aria-hidden="true" />

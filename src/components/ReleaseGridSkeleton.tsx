@@ -20,9 +20,9 @@ export default function ReleaseGridSkeleton({ pageSize }: ReleaseGridSkeletonPro
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[var(--sa-wash)] to-transparent motion-safe:animate-[sa-shimmer_1.5s_ease-in-out_infinite]" />
             </div>
             <div className="flex flex-col gap-2 px-[18px] pb-5 pt-4">
-              <div className="h-4 w-4/5 rounded-full bg-line" />
-              <div className="h-3 w-1/2 rounded-full bg-line" />
-              <div className="h-5 w-2/5 rounded-full bg-line" />
+              <div className="h-4 w-4/5 rounded bg-line" />
+              <div className="h-3 w-1/2 rounded bg-line" />
+              <div className="h-5 w-2/5 rounded bg-line" />
             </div>
           </li>
         ))}

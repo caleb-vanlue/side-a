@@ -256,7 +256,7 @@ export default function SuggestionsTab() {
                   {searchResults.map((result) => (
                     <div
                       key={result.id}
-                      className="flex items-start gap-3 rounded-xl bg-ground p-3 sm:gap-4"
+                      className="flex items-start gap-3 rounded-lg bg-[var(--sa-glass)] p-3 shadow-[inset_0_0_0_1px_var(--sa-glass-ring)] sm:gap-4"
                     >
                       <Image
                         src={result.thumb || "/record.png"}

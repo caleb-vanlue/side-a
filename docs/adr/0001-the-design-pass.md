@@ -1,7 +1,7 @@
 # ADR-0001: The design pass: Side A, in the family
 
 - Status: **Amended** (2026-12-02), chosen from the design pass boards: the system, Home on a laptop and a phone, My Records, the portfolio and the record label.
-- Later changes: [ADR-0003](0003-record-pressings.md) gives the record a pressing per visit and recolors the label to suit it (items 8 and 9, color only).
+- Later changes: [ADR-0003](0003-record-pressings.md) gives the record a pressing per visit and recolors the label to suit it (items 8 and 9, color only). The night gradient's colors changed on 2026-12-06 (item 10; see Amendments). [ADR-0004](0004-the-refinement.md) brings the glass back, makes corners small, and renames the portfolio's sections (items 3, 4, 6 and 11).
 
 ## Context
 
@@ -29,3 +29,7 @@ Side A was built before Fab and fiftythirds.com, and it showed: handwriting for 
 - Archivo is self-hosted under the SIL Open Font License (`public/fonts/OFL-Archivo.txt`).
 - `techColors.ts` keeps only each technology's link.
 - Sorting on My Records is a row of chips, one per field; pressing the chosen one again flips its order, so every sort the old dropdown offered is still there.
+
+## Amendments
+
+- **2026-12-06, item 10:** the night gradient drops indigo, violet and plum, which read as a stock dark-mode palette. It now moves from the label's blue through deep sea, teal and pine, and back.

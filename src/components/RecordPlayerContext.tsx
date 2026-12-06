@@ -50,7 +50,7 @@ const IDLE_GROUND = {
 };
 
 // The gradient behind the site while a record plays. Day keeps the original pastels;
-// night moves through the record label's blues.
+// night moves from the record label's blue through sea greens.
 const PLAYING_GRADIENTS = {
   day: [
     ["#E0F2F1", "#B2DFDB"],
@@ -61,15 +61,13 @@ const PLAYING_GRADIENTS = {
     ["#FFECB3", "#C8E6C9"],
     ["#C8E6C9", "#E0F2F1"],
   ],
-  // The label's blues: navy, indigo, violet, plum, deep sea and teal. Cream text keeps
-  // at least 8.5:1 over the brightest of them.
+  // The label's blue, then deep sea, teal and pine, with no purples. Cream text keeps
+  // at least 8.4:1 over the brightest of them (teal).
   night: [
     ["#1D3461", "#0F1A2E"],
-    ["#28306B", "#111C35"],
-    ["#382B62", "#161936"],
-    ["#3D2756", "#171833"],
     ["#1A3E5C", "#0F1A2E"],
     ["#174652", "#0F1C2B"],
+    ["#17423A", "#0E1D22"],
     ["#1D3461", "#0F1A2E"],
   ],
 };
