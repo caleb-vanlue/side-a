@@ -26,6 +26,7 @@ import {
 } from "../lib/recordGeometry";
 import {
   initialPlayerState,
+  type NeedleTaunt,
   playerReducer,
   selectCanStart,
   selectCanStop,
@@ -164,6 +165,8 @@ interface RecordPlayerContextType {
   isSpinning: boolean;
   canStart: boolean;
   canStop: boolean;
+  /** The hint's line after the arm was set down beside the record; null for the usual nudge */
+  needleTaunt: NeedleTaunt | null;
   /** Tone arm angle in degrees. Updated every frame without re-rendering. */
   armRotation: MotionValue<number>;
   play: () => void;
@@ -175,6 +178,9 @@ interface RecordPlayerContextType {
   currentTrackIndex: number;
   audioStatus: EngineStatus;
 }
+
+/** How long the hint says thanks once the record plays */
+const THANKS_MS = 3500;
 
 const RecordPlayerContext = createContext<RecordPlayerContextType | null>(
   null
@@ -321,6 +327,13 @@ export function RecordPlayerProvider({
     getAudioEngine().setVolume(volume);
   }, [volume]);
 
+  // The hint's thanks, for finally playing the record, lasts a few seconds
+  useEffect(() => {
+    if (state.taunt !== "thanks") return;
+    const timer = setTimeout(() => dispatch({ type: "TAUNT_EXPIRED" }), THANKS_MS);
+    return () => clearTimeout(timer);
+  }, [state.taunt]);
+
   const play = useCallback(
     () => dispatch({ type: "PLAY", sideTime: resumeSideTime() }),
     []
@@ -337,7 +350,7 @@ export function RecordPlayerProvider({
     if (drop.zone === "lead-in" || drop.zone === "grooves") {
       getAudioEngine().cue(toSidePosition(drop.sideTime));
     }
-    dispatch({ type: "DRAG_END", zone: drop.zone });
+    dispatch({ type: "DRAG_END", zone: drop.zone, angle: armRotation.get() });
   }, [armRotation]);
 
   const { theme } = useTheme();
@@ -396,6 +409,7 @@ export function RecordPlayerProvider({
       isSpinning,
       canStart: selectCanStart(state),
       canStop: selectCanStop(state),
+      needleTaunt: state.taunt,
       armRotation,
       play,
       stop,

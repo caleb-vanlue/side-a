@@ -32,10 +32,17 @@ const ARM_AREA_STYLE: CSSProperties = {
   transform: "translateZ(0.1px)",
 };
 
-// Aligned to the arm area's right edge, which hangs past the turntable's
-const HINT_STYLE: CSSProperties = {
-  right: inRecords(TURNTABLE.width - TURNTABLE.arm.left - TURNTABLE.arm.width),
-};
+// The hint hangs under the arm. From `lg` up it's aligned to the arm area's right
+// edge, which hangs past the turntable's, and reads rightward from there. Smaller
+// screens end at the arm, so there it's mirrored: the arrow's tip, HINT_ARROW_INSET
+// from the hint's right edge, sits under the needle and the words run back left.
+const HINT_ARROW_INSET = "10px";
+const HINT_STYLE = {
+  "--hint-right": `calc(var(--record) * ${
+    TURNTABLE.width - TURNTABLE.arm.left - TURNTABLE.arm.width / 2
+  } - ${HINT_ARROW_INSET})`,
+  "--hint-right-lg": inRecords(TURNTABLE.width - TURNTABLE.arm.left - TURNTABLE.arm.width),
+} as CSSProperties;
 
 export default function HomePage() {
   const {
@@ -43,6 +50,7 @@ export default function HomePage() {
     isSpinning,
     canStart,
     canStop,
+    needleTaunt,
     play,
     stop,
   } = useRecordPlayer();
@@ -57,9 +65,10 @@ export default function HomePage() {
 
       <div
         className={`relative z-10 flex min-h-svh flex-col items-center justify-center p-4 ${
-          isDesktop ? "pt-24" : "pt-16"
+          isDesktop ? "py-24" : "pt-16"
         }`}
       >
+        {/* Desktop pads the bottom like the top, so the hint under the arm keeps clear of the screen's edge */}
         {/* One fixed-proportion turntable at every size, so the arm meets the same groove everywhere */}
         <div data-record-player className="turntable relative" style={TURNTABLE_STYLE}>
           <div className="absolute left-0 top-0 h-[var(--record)] w-[var(--record)]">
@@ -73,12 +82,16 @@ export default function HomePage() {
             <ToneArmContainer />
           </div>
 
-          {/* Under the arm, pointing up at the needle. Desktop only: phones press Play. */}
-          {isDesktop && (
-            <div className="absolute top-full mt-1 w-56 translate-x-1/3" style={HINT_STYLE}>
-              <NeedleHint isVisible={mode === "idle"} />
-            </div>
-          )}
+          {/* Under the arm, pointing up at the needle */}
+          <div
+            className="absolute right-[var(--hint-right)] top-full mt-1 w-48 lg:right-[var(--hint-right-lg)] lg:w-56 lg:translate-x-1/3"
+            style={HINT_STYLE}
+          >
+            <NeedleHint
+              isVisible={mode === "idle" || needleTaunt === "thanks"}
+              taunt={needleTaunt}
+            />
+          </div>
         </div>
 
         <PlayerControls
