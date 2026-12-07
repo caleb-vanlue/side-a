@@ -30,11 +30,12 @@
   --sa-glass-edge: rgba(255, 255, 255, 0.7);
   --sa-glass-ring: rgba(20, 24, 33, 0.08);
   --sa-glass-shadow: rgba(0, 0, 0, 0.08);
-  /* The tone arm as it has always been */
+  /* The tone arm, in dark anodised metal */
   --sa-arm: #3a3a3a;
   --sa-arm-dark: #2a2a2a;
   --sa-arm-stroke: #1a1a1a;
   --sa-arm-light: #4a4a4a;
+  --sa-arm-shine: rgba(255, 255, 255, 0.22);
   color-scheme: light;
 }
 
@@ -60,11 +61,12 @@
   --sa-glass-edge: rgba(241, 232, 208, 0.16);
   --sa-glass-ring: rgba(4, 8, 20, 0.3);
   --sa-glass-shadow: rgba(4, 8, 20, 0.4);
-  /* The tone arm: today's shapes, in brushed cream metal so they read on the navy */
+  /* The tone arm, in brushed cream metal so it reads on the navy */
   --sa-arm: #cfc8b6;
   --sa-arm-dark: #8d877a;
   --sa-arm-stroke: #5e5a52;
   --sa-arm-light: #e4ddca;
+  --sa-arm-shine: rgba(255, 255, 255, 0.55);
   color-scheme: dark;
 }
 
