@@ -13,7 +13,7 @@ Three of the five pressings from [ADR-0003](0003-record-pressings.md) looked dra
 3. **Clear Splatter keeps its colors and cherry label.** Its chips are lumpy, stretched along the radius they were pushed out on, bunched unevenly, mostly small with a few big blots and long streaks, and the bigger ones throw flecks.
 4. **Half & Half** is Whirlpool's colors as two pucks pressed side by side: the second color on one side of a seam that wanders through the centre and feathers.
 5. **Black** is plain black vinyl, with the navy label by day and the black and gold one at night.
-6. **The side is one groove.** It runs in from the rim, around each track's band, across each gap between tracks in a single turn, and through the dead wax to a locked groove. Each turn is still shaded by how loud the music is there. The record turns clockwise, so the groove visibly carries inward under the needle.
+6. **The side is one groove.** It runs in from the rim, around each track's band, across each gap between tracks in a single wider turn (with no ring marking the gap, so the side reads as one unbroken groove), and through the dead wax to a locked groove. Each turn is still shaded by how loud the music is there. The shade changes about once a turn, at a different angle each time, so the changes don't line up into a seam across the record. The record turns clockwise, so the groove visibly carries inward under the needle.
 7. **The arm is unchanged.** It still follows the audio, so it sits at the right radius at the right time. The drawing has about 90 turns where a real side has several hundred, so the needle isn't in one drawn turn throughout, and the record's speed isn't slowed to make it so.
 
 ## Consequences

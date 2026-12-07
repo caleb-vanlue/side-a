@@ -20,7 +20,6 @@ export interface PressingCut {
   /** Alternate grooves: the land catching light, and the groove in shadow */
   groove: { light: string; dark: string };
   /** The smooth, glossier bands between tracks */
-  gap: string;
   /** The raised rim, and the dark line just inside it */
   rim: { outer: string; inner: string };
   /** Lead-out spiral and locked groove in the dead wax */
@@ -55,7 +54,6 @@ export const PRESSINGS: readonly Pressing[] = [
     day: {
       disc: { center: "rgba(194, 47, 58, 0.9)", edge: "rgba(134, 20, 34, 0.9)" },
       groove: { light: "#dd5560", dark: "#4f0a13" },
-      gap: "#6a0f1a",
       rim: { outer: "#d24a54", inner: "#45070f" },
       leadOut: "#5c0d17",
       etch: "#e98a90",
@@ -64,7 +62,6 @@ export const PRESSINGS: readonly Pressing[] = [
     night: {
       disc: { center: "rgba(116, 24, 39, 0.95)", edge: "rgba(61, 10, 18, 0.95)" },
       groove: { light: "#93283a", dark: "#1d0307" },
-      gap: "#28050b",
       rim: { outer: "#a03444", inner: "#1a0306" },
       leadOut: "#22040a",
       etch: "#b0505e",
@@ -81,7 +78,6 @@ export const PRESSINGS: readonly Pressing[] = [
         rim: "rgba(46, 138, 118, 0.88)",
       },
       groove: { light: "rgba(255, 255, 255, 0.6)", dark: "rgba(24, 110, 94, 0.45)" },
-      gap: "rgba(24, 110, 94, 0.2)",
       rim: { outer: "rgba(214, 246, 236, 0.9)", inner: "rgba(24, 100, 86, 0.7)" },
       leadOut: "rgba(24, 110, 94, 0.45)",
       etch: "#2a6f65",
@@ -94,7 +90,6 @@ export const PRESSINGS: readonly Pressing[] = [
         rim: "rgba(6, 60, 60, 0.92)",
       },
       groove: { light: "rgba(180, 246, 230, 0.24)", dark: "rgba(0, 22, 24, 0.45)" },
-      gap: "rgba(0, 22, 24, 0.3)",
       rim: { outer: "rgba(120, 220, 200, 0.7)", inner: "rgba(0, 26, 28, 0.7)" },
       leadOut: "rgba(150, 230, 212, 0.3)",
       etch: "rgba(150, 230, 212, 0.5)",
@@ -108,7 +103,6 @@ export const PRESSINGS: readonly Pressing[] = [
     day: {
       disc: { center: "#f1e9d5", edge: "#e2d7bc" },
       groove: { light: "rgba(255, 255, 255, 0.45)", dark: "rgba(20, 24, 33, 0.26)" },
-      gap: "rgba(20, 24, 33, 0.12)",
       rim: { outer: "#c3b48f", inner: "rgba(20, 24, 33, 0.25)" },
       leadOut: "rgba(20, 24, 33, 0.3)",
       etch: "#6e6250",
@@ -118,7 +112,6 @@ export const PRESSINGS: readonly Pressing[] = [
     night: {
       disc: { center: "#151821", edge: "#0a0b10" },
       groove: { light: "rgba(255, 255, 255, 0.09)", dark: "rgba(0, 0, 0, 0.55)" },
-      gap: "rgba(0, 0, 0, 0.45)",
       rim: { outer: "#3a3e4a", inner: "#050506" },
       leadOut: "#262a33",
       etch: "#6b6f7c",
@@ -133,7 +126,6 @@ export const PRESSINGS: readonly Pressing[] = [
     day: {
       disc: { center: "rgba(255, 255, 255, 0.35)", edge: "rgba(233, 225, 204, 0.35)" },
       groove: { light: "rgba(255, 255, 255, 0.7)", dark: "rgba(20, 24, 33, 0.1)" },
-      gap: "rgba(20, 24, 33, 0.06)",
       rim: { outer: "rgba(20, 24, 33, 0.3)", inner: "rgba(255, 255, 255, 0.8)" },
       leadOut: "rgba(20, 24, 33, 0.2)",
       etch: "rgba(20, 24, 33, 0.4)",
@@ -143,7 +135,6 @@ export const PRESSINGS: readonly Pressing[] = [
     night: {
       disc: { center: "rgba(168, 189, 224, 0.16)", edge: "rgba(93, 115, 152, 0.16)" },
       groove: { light: "rgba(255, 255, 255, 0.14)", dark: "rgba(0, 0, 0, 0.2)" },
-      gap: "rgba(0, 0, 0, 0.12)",
       rim: { outer: "rgba(241, 232, 208, 0.4)", inner: "rgba(0, 0, 0, 0.3)" },
       leadOut: "rgba(241, 232, 208, 0.18)",
       etch: "rgba(241, 232, 208, 0.4)",
@@ -158,7 +149,6 @@ export const PRESSINGS: readonly Pressing[] = [
     day: {
       disc: { center: "#f2e8d1", edge: "#e4d6b6" },
       groove: { light: "rgba(255, 255, 255, 0.4)", dark: "rgba(60, 30, 0, 0.22)" },
-      gap: "rgba(60, 30, 0, 0.12)",
       rim: { outer: "#c9b68a", inner: "rgba(60, 30, 0, 0.25)" },
       leadOut: "rgba(60, 30, 0, 0.3)",
       etch: "#7a5a2a",
@@ -168,7 +158,6 @@ export const PRESSINGS: readonly Pressing[] = [
     night: {
       disc: { center: "#0b1d26", edge: "#060f15" },
       groove: { light: "rgba(255, 255, 255, 0.08)", dark: "rgba(0, 0, 0, 0.5)" },
-      gap: "rgba(0, 0, 0, 0.4)",
       rim: { outer: "#2c4a55", inner: "#03080b" },
       leadOut: "#1b3640",
       etch: "#4f7f88",
@@ -182,7 +171,6 @@ export const PRESSINGS: readonly Pressing[] = [
     day: {
       disc: { center: "#1d1e23", edge: "#0a0a0c" },
       groove: { light: "rgba(255, 255, 255, 0.11)", dark: "rgba(0, 0, 0, 0.55)" },
-      gap: "rgba(0, 0, 0, 0.5)",
       rim: { outer: "#3c3d43", inner: "#050506" },
       leadOut: "#2a2b31",
       etch: "#6b6c74",
@@ -191,7 +179,6 @@ export const PRESSINGS: readonly Pressing[] = [
     night: {
       disc: { center: "#1d1e23", edge: "#0a0a0c" },
       groove: { light: "rgba(255, 255, 255, 0.11)", dark: "rgba(0, 0, 0, 0.55)" },
-      gap: "rgba(0, 0, 0, 0.5)",
       rim: { outer: "#3c3d43", inner: "#050506" },
       leadOut: "#2a2b31",
       etch: "#6b6c74",
@@ -222,7 +209,6 @@ function cutVariables(cut: PressingCut) {
     "--vinyl-disc-rim": cut.disc.rim ?? "transparent",
     "--vinyl-groove-light": cut.groove.light,
     "--vinyl-groove-dark": cut.groove.dark,
-    "--vinyl-gap": cut.gap,
     "--vinyl-rim": cut.rim.outer,
     "--vinyl-rim-inner": cut.rim.inner,
     "--vinyl-lead-out": cut.leadOut,
