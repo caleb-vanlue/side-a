@@ -84,9 +84,6 @@ export default function FabFeature() {
               </div>
             ))}
           </div>
-          <span className="inline-flex min-h-7 items-center self-start rounded-md px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1.5px_var(--sa-outline)]">
-            In testing ahead of launch
-          </span>
           <div className="flex flex-wrap gap-3.5">
             <a className="fab-stub" href={FAB_URL} target="_blank" rel="noopener noreferrer">
               <svg
@@ -103,7 +100,7 @@ export default function FabFeature() {
                 <path d="M15 6.5v1.5M15 11.25v1.5M15 16v1.5" />
               </svg>
               <span className="fab-stub-tear" aria-hidden="true" />
-              <span>Hear when Fab opens</span>
+              <span>Get Fab</span>
             </a>
             <Button href={FAB_ABOUT_URL} target="_blank" rel="noopener noreferrer" variant="soft">
               More about Fab
