@@ -94,6 +94,8 @@
   --fab-sun-3: #ff5f5a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.55;
+  /* Lime, Fab's color for free and safe: as a tick, its text shade */
+  --fab-lime-text: #b6f45e;
   background: var(--sa-ground);
   color: var(--sa-text);
 }
@@ -117,6 +119,7 @@
   --fab-sun-3: #c2f57a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.7;
+  --fab-lime-text: #4d7d09;
 }
 .np-room {
   /* Now Playing's dashboard (now-playing repo, src/app/globals.css), dark in both themes */

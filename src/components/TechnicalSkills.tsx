@@ -27,7 +27,7 @@ const STRENGTHS: Strength[] = [
     icon: SiTypescript,
     color: "#3178c6",
     where: [
-      "Fab, on the web, iPhone and Android",
+      "Fifty Thirds' apps, on the web, iPhone and Android",
       "Now Playing and the Discogs API",
       "This site",
     ],
@@ -37,7 +37,7 @@ const STRENGTHS: Strength[] = [
     icon: SiReact,
     color: "#61dafb",
     where: [
-      "Fab on the web",
+      "Fifty Thirds' web apps",
       "Now Playing's live dashboard",
       "Client apps at The Ferguson Agency",
     ],
@@ -57,7 +57,7 @@ const STRENGTHS: Strength[] = [
     icon: SiPostgresql,
     color: "#6d9ad0",
     where: [
-      "Fab's places, events and maps",
+      "Map and place search with PostGIS",
       "Query tuning across Sweetwater's logistics",
       "The Discogs API's nightly cache",
     ],
@@ -67,7 +67,7 @@ const STRENGTHS: Strength[] = [
     icon: SiExpo,
     color: "currentColor",
     where: [
-      "Fab for iPhone and Android, from one codebase",
+      "iPhone and Android apps from one codebase",
       "Groove Jockey's companion app",
       "Before that, SwiftUI and Jetpack Compose at Sweetwater",
     ],
@@ -78,7 +78,7 @@ const STRENGTHS: Strength[] = [
     color: "#2496ed",
     where: [
       "Now Playing, self-hosted",
-      "Fab's servers and staging",
+      "Production and staging servers",
       "My homelab: TrueNAS, Plex, Jellyfin and Immich",
     ],
   },

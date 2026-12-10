@@ -1,7 +1,6 @@
 import Image from "next/image";
 import FabWordmark from "./FabWordmark";
 import Button from "./Button";
-import { TechTag } from "./shared/TechTag";
 
 // Fab's own colors live in globals.css (`.fab-room`): Fab's night by night, Fab's day by day,
 // from the fab repo's packages/tokens and the fifty-thirds site. Change them there first.
@@ -9,20 +8,12 @@ import { TechTag } from "./shared/TechTag";
 const FAB_URL = "https://fabmap.app";
 const FAB_ABOUT_URL = "https://fiftythirds.com/fab";
 
-const TAGS = [
-  "Next.js",
-  "Expo",
-  "React Native",
-  "TypeScript",
-  "PostgreSQL",
-  "PostGIS",
-  "Drizzle ORM",
-  "MapLibre",
-  "Playwright",
-  "Vitest",
-  "Docker",
-  "Railway",
-  "Claude Code",
+// What Fab is sold on, in its own words (the fab repo's store listing; fiftythirds.com/fab says the rest): the people,
+// and the privacy and safety that make meeting them work. No tech stack: Fab's build stays private.
+const TRUST = [
+  "Safety is never sold",
+  "Your location stays yours",
+  "No ads, and no data sales",
 ];
 
 export default function FabFeature() {
@@ -48,14 +39,31 @@ export default function FabFeature() {
             <span className="sr-only">Fab</span>
           </h3>
           <p className="text-[28px] font-extrabold leading-tight tracking-tight">
-            What&rsquo;s on tonight, and who&rsquo;s going.
+            Make friends and go together.
           </p>
           <p className="text-[17px] leading-relaxed text-muted">
-            Events and welcoming places near you, and someone to go with. Made with
-            queer folks at its heart. Next.js on the web, Expo for iPhone and Android,
-            Postgres and PostGIS underneath. Built under my studio, Fifty Thirds,
-            starting in Fort Wayne.
+            See what&rsquo;s on near you, who&rsquo;s going, and say hi before you get
+            there. It&rsquo;s the first app from my company, Fifty Thirds.
           </p>
+          <ul className="flex flex-col gap-1.5 text-[15px] leading-snug">
+            {TRUST.map((line) => (
+              <li key={line} className="flex gap-2.5">
+                <svg
+                  className="mt-[3px] h-3.5 w-3.5 shrink-0 text-[var(--fab-lime-text)]"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 8.5 6 12l7.5-8" />
+                </svg>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
           <span className="inline-flex min-h-7 items-center self-start rounded-md px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1.5px_var(--sa-outline)]">
             In testing ahead of launch
           </span>
@@ -66,11 +74,6 @@ export default function FabFeature() {
             <Button href={FAB_ABOUT_URL} target="_blank" rel="noopener noreferrer" variant="soft">
               More about Fab
             </Button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {TAGS.map((tag) => (
-              <TechTag key={tag} technology={tag} />
-            ))}
           </div>
         </div>
 
@@ -85,7 +88,7 @@ export default function FabFeature() {
             </div>
             <Image
               src="/images/fab-event-desktop.png"
-              alt="Fab on the web: an event's ticket, with I'm going, Interested, and Go together."
+              alt="Fab on the web: an event, with who's going and Go together."
               width={1440}
               height={1000}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
@@ -93,7 +96,7 @@ export default function FabFeature() {
             />
             <Image
               src="/images/fab-event-desktop-day.png"
-              alt="Fab on the web: an event's ticket, with I'm going, Interested, and Go together."
+              alt="Fab on the web: an event, with who's going and Go together."
               width={1440}
               height={1000}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
