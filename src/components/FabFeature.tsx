@@ -119,17 +119,17 @@ export default function FabFeature() {
             </div>
             <Image
               src="/images/fab-event-desktop.png"
-              alt="Fab on the web: an event, with who's going and Go together."
+              alt="Fab on the web: Gallery night, with who's going and three people looking for someone to go with."
               width={1440}
-              height={1000}
+              height={900}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
               className="block h-auto w-full day:hidden"
             />
             <Image
               src="/images/fab-event-desktop-day.png"
-              alt="Fab on the web: an event, with who's going and Go together."
+              alt="Fab on the web: Gallery night, with who's going and three people looking for someone to go with."
               width={1440}
-              height={1000}
+              height={900}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
               className="hidden h-auto w-full day:block"
             />
