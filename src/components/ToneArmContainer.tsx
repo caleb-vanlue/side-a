@@ -22,14 +22,16 @@ export default function ToneArmContainer() {
   const [isDragging, setIsDragging] = useState(false);
   const armBoxRef = useRef<HTMLDivElement>(null);
   const pivotRef = useRef<{ x: number; y: number } | null>(null);
-  // The pointer holding the arm; a second finger can't take it or let it go
+  // The mouse holding the arm, so another pointer can't let it go
   const dragPointerRef = useRef<number | null>(null);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // Mouse, finger or pen. The box is `touch-none`, so the browser doesn't
-      // turn a finger's drag into a scroll and cancel the pointer mid-swing.
+      // Mouse only. Dragging by finger or pen is unreliable, and Safari won't
+      // start audio from the end of a touch drag, so touch users get the play
+      // button (and no "drop the needle." hint, in app/page.tsx).
       if (
+        e.pointerType !== "mouse" ||
         dragPointerRef.current !== null ||
         e.button !== 0 ||
         !armBoxRef.current
@@ -76,7 +78,7 @@ export default function ToneArmContainer() {
 
   return (
     <div
-      className={`w-full h-full flex items-center justify-center overflow-visible touch-none select-none [container-type:size] ${
+      className={`w-full h-full flex items-center justify-center overflow-visible select-none [container-type:size] ${
         isDragging ? "cursor-grabbing" : "pointer-fine:cursor-grab"
       }`}
       style={{ position: "relative", zIndex: 50 }}

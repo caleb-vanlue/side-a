@@ -82,9 +82,10 @@ export default function HomePage() {
             <ToneArmContainer />
           </div>
 
-          {/* Under the arm, pointing up at the needle */}
+          {/* Under the arm, pointing up at the needle. Only where a mouse can
+              drag it: on touch screens the arm doesn't move by hand. */}
           <div
-            className="absolute right-[var(--hint-right)] top-full mt-1 w-48 lg:right-[var(--hint-right-lg)] lg:w-56 lg:translate-x-1/3"
+            className="absolute hidden pointer-fine:block right-[var(--hint-right)] top-full mt-1 w-48 lg:right-[var(--hint-right-lg)] lg:w-56 lg:translate-x-1/3"
             style={HINT_STYLE}
           >
             <NeedleHint
