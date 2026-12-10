@@ -94,6 +94,10 @@
   --fab-sun-3: #ff5f5a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.55;
+  /* Lime, Fab's color for free and safe: as a tick, its text shade */
+  --fab-lime-text: #b6f45e;
+  /* Aqua, Fab's color for new, yours and go together: as a tick, its text shade */
+  --fab-aqua-text: #9ff3e4;
   background: var(--sa-ground);
   color: var(--sa-text);
 }
@@ -117,6 +121,8 @@
   --fab-sun-3: #c2f57a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.7;
+  --fab-lime-text: #4d7d09;
+  --fab-aqua-text: #0b6b5e;
 }
 .np-room {
   /* Now Playing's dashboard (now-playing repo, src/app/globals.css), dark in both themes */
@@ -376,6 +382,61 @@
     cursor: default;
   }
 
+  /* Fab's ticket stub (the fab repo's ADR-0096 §1), for Fab's one main action inside its room: a notch at each end
+     and the ticket torn off from its words, standing on a 4 px lip in lemon's deep shade. A press sinks it 3 px
+     straight down. The same as fiftythirds.com's (.ft-stub). */
+  .fab-stub {
+    --notch:
+      radial-gradient(circle at 0 50%, #0000 6px, #000 6.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, #0000 6px, #000 6.5px) right / 51% 100% no-repeat;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px 0 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--sa-on-accent);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab-stub::before,
+  .fab-stub::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    -webkit-mask: var(--notch);
+    mask: var(--notch);
+  }
+  .fab-stub::before {
+    z-index: -2;
+    background: var(--sa-accent-deep);
+    transform: translateY(4px);
+  }
+  .fab-stub::after {
+    z-index: -1;
+    background: var(--sa-accent);
+  }
+  .fab-stub::after,
+  .fab-stub > * {
+    transition: transform 200ms var(--ease-spring);
+  }
+  .fab-stub:active::after,
+  .fab-stub:active > * {
+    transform: translateY(3px);
+    transition-duration: 60ms;
+    transition-timing-function: ease-out;
+  }
+  .fab-stub-tear {
+    width: 0;
+    height: 24px;
+    border-left: 1.5px dashed var(--sa-accent-deep);
+  }
+
   /* A quiet action: accent words alone. */
   .sa-quiet {
     display: inline-flex;
@@ -564,6 +625,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fab-stub::after,
+  .fab-stub > *,
   .sa-btn,
   .sa-icon-btn,
   .sa-choice,
