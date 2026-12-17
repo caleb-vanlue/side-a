@@ -119,7 +119,7 @@ export default function FabFeature() {
             </div>
             <Image
               src="/images/fab-event-desktop.png"
-              alt="Fab on the web: Gallery night, with who's going and three people looking for someone to go with."
+              alt="Fab on the web: the drag brunch's page, with its photo, who's going, and the host's page beside it."
               width={1440}
               height={900}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
@@ -127,7 +127,7 @@ export default function FabFeature() {
             />
             <Image
               src="/images/fab-event-desktop-day.png"
-              alt="Fab on the web: Gallery night, with who's going and three people looking for someone to go with."
+              alt="Fab on the web: the drag brunch's page, with its photo, who's going, and the host's page beside it."
               width={1440}
               height={900}
               sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
