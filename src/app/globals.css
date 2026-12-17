@@ -94,6 +94,8 @@
   --fab-sun-3: #ff5f5a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.55;
+  /* Lemon, Fab's color for what's on: as a tick, its text shade */
+  --fab-lemon-text: #ffe14d;
   /* Lime, Fab's color for free and safe: as a tick, its text shade */
   --fab-lime-text: #b6f45e;
   /* Aqua, Fab's color for new, yours and go together: as a tick, its text shade */
@@ -121,6 +123,7 @@
   --fab-sun-3: #c2f57a;
   --fab-sun-4: #ffe14d;
   --fab-sun-opacity: 0.7;
+  --fab-lemon-text: #7f6400;
   --fab-lime-text: #4d7d09;
   --fab-aqua-text: #0b6b5e;
 }
