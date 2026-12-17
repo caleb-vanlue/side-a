@@ -9,8 +9,8 @@ const FAB_URL = "https://fabmap.app";
 const FAB_ABOUT_URL = "https://fiftythirds.com/fab";
 
 // What Fab is sold on, in its own words (the fab repo's store listing and lanes.ts; fiftythirds.com/fab says the rest):
-// the people, in aqua (Fab's color for go together), and the privacy and safety that make meeting them work, in lime
-// (Fab's color for safe). No tech stack: Fab's build stays private.
+// the people, in aqua (Fab's color for go together), the privacy and safety that make meeting them work, in lime
+// (Fab's color for safe), and Fab Pro's tools for venues, in Fab's periwinkle. No tech stack: Fab's build stays private.
 const FEATURES = [
   {
     name: "Meet people",
@@ -21,6 +21,11 @@ const FEATURES = [
     name: "Stay safe",
     tick: "var(--fab-lime-text)",
     lines: ["Safety is never sold", "Your location stays yours", "No ads, and no data sales"],
+  },
+  {
+    name: "Host it",
+    tick: "var(--sa-accent-text)",
+    lines: ["Posters and Analytics for venues"],
   },
 ];
 
