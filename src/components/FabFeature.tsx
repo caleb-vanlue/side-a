@@ -33,7 +33,7 @@ export default function FabFeature() {
     <article className="fab-room group relative overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--sa-line)]">
       {/* Fab's sun, rising from the card's foot behind the screenshot */}
       <svg
-        className="pointer-events-none absolute bottom-0 right-0 w-full translate-y-3 transition-transform duration-700 ease-out group-hover:translate-y-0 motion-reduce:transition-none md:w-[60%]"
+        className="pointer-events-none absolute bottom-0 right-0 w-full translate-y-3 transition-transform duration-700 ease-out group-hover:translate-y-0 motion-reduce:transition-none lg:w-[60%]"
         style={{ opacity: "var(--fab-sun-opacity)" }}
         viewBox="0 0 1000 500"
         aria-hidden="true"
@@ -44,8 +44,9 @@ export default function FabFeature() {
         ))}
       </svg>
 
-      <div className="relative grid gap-10 p-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:pb-0 md:pl-11 md:pr-0 md:pt-11">
-        <div className="flex flex-col gap-[18px] md:pb-11">
+      {/* Stacked up to lg, so the screens get the card's width; side by side from lg, where they take the text's height */}
+      <div className="relative grid gap-10 p-6 md:pb-0 md:pl-11 md:pr-0 md:pt-11 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="flex flex-col gap-[18px] md:pr-11 lg:pb-11 lg:pr-0">
           <h3>
             <FabWordmark className="h-14 w-auto" />
             <span className="sr-only">Fab</span>
@@ -56,7 +57,7 @@ export default function FabFeature() {
             It&rsquo;s the first app from my company, Fifty Thirds, and I lead its product,
             design and engineering.
           </p>
-          <ul className="grid gap-x-5 gap-y-1.5 text-[15px] leading-snug sm:grid-cols-2 md:grid-cols-1">
+          <ul className="grid gap-x-5 gap-y-1.5 text-[15px] leading-snug sm:grid-cols-2 lg:grid-cols-1">
             {FEATURES.map(({ line, tick }) => (
               <li key={line} className="flex gap-2.5">
                 <svg
@@ -106,9 +107,10 @@ export default function FabFeature() {
         </div>
 
         {/* The event page in a browser frame, and the Queue on an iPhone in front of it, in Fab's night or day to
-            match the site */}
-        <div className="relative self-end">
-          <div className="sa-frame bg-surface md:rounded-b-none md:rounded-r-none">
+            match the site. Side by side, the frame fills its column from the wordmark's top to the card's foot (its width
+            alone would leave space above it), and the shot is cropped around the event, which the phone doesn't cover. */}
+        <div className="relative lg:min-h-[380px]">
+          <div className="sa-frame bg-surface md:rounded-b-none md:rounded-r-none lg:absolute lg:inset-0 lg:flex lg:flex-col">
             <div className="flex h-[30px] items-center gap-1.5 px-3 text-xs text-muted" aria-hidden="true">
               <i className="h-2 w-2 rounded-full bg-edge" />
               <i className="h-2 w-2 rounded-full bg-edge" />
@@ -120,16 +122,16 @@ export default function FabFeature() {
               alt="Fab on the web: the drag brunch's page, with its photo, who's going, and the host's page beside it."
               width={1440}
               height={900}
-              sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
-              className="block h-auto w-full day:hidden"
+              sizes="(min-width: 1024px) 800px, 100vw"
+              className="block h-auto w-full day:hidden lg:min-h-0 lg:flex-1 lg:object-cover lg:object-[40%_top]"
             />
             <Image
               src="/images/fab-event-desktop-day.png"
               alt="Fab on the web: the drag brunch's page, with its photo, who's going, and the host's page beside it."
               width={1440}
               height={900}
-              sizes="(min-width: 1024px) 600px, (min-width: 768px) 55vw, 100vw"
-              className="hidden h-auto w-full day:block"
+              sizes="(min-width: 1024px) 800px, 100vw"
+              className="hidden h-auto w-full day:block lg:min-h-0 lg:flex-1 lg:object-cover lg:object-[40%_top]"
             />
           </div>
           {/* An iPhone's frame, sized from its own width (the fifty-thirds site's FabDevice): the shot keeps the phone's
@@ -141,7 +143,7 @@ export default function FabFeature() {
                 alt="Fab's Queue on an iPhone: tonight's late-night comedy, with Pass, I'm going and Interested under it."
                 width={460}
                 height={1000}
-                sizes="(min-width: 1024px) 170px, (min-width: 768px) 15vw, 25vw"
+                sizes="(min-width: 1024px) 170px, 25vw"
                 className="block h-auto w-full rounded-[11.6cqw] day:hidden"
               />
               <Image
@@ -149,7 +151,7 @@ export default function FabFeature() {
                 alt="Fab's Queue on an iPhone: tonight's late-night comedy, with Pass, I'm going and Interested under it."
                 width={460}
                 height={1000}
-                sizes="(min-width: 1024px) 170px, (min-width: 768px) 15vw, 25vw"
+                sizes="(min-width: 1024px) 170px, 25vw"
                 className="hidden h-auto w-full rounded-[11.6cqw] day:block"
               />
             </div>
