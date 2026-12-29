@@ -22,7 +22,7 @@ const FEATURES = [
 ];
 
 // What it shows of my work, at a product level. No tech stack: Fab's build stays private.
-const TAGS = ["Product design", "iPhone and iPad", "Android", "The web", "English, Spanish, French"];
+const TAGS = ["Product design", "iPhone and iPad", "Android", "The web", "Eight languages"];
 
 // Fab's ticket icon, for the stub: a ticket with its notches and tear.
 const TICKET =
