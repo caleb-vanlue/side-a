@@ -29,11 +29,11 @@ const TRACKS: Track[] = [
     location: "Fort Wayne, IN",
     dates: "Sep 2025 to now",
     notes: [
-      "Started and run a one-person software studio, handling everything from scoping, building, and supporting projects to the business side of running a company",
-      "Build real-time web applications and the APIs and databases behind them, with a focus on reliability, performance, and interfaces that stay fast and accessible",
-      "Develop connected hardware end to end, from embedded firmware and signal processing to the cloud backend and the companion app that people actually use",
-      "Make privacy, accessibility, and cost part of the design from the start, keeping only the data a feature needs and writing decisions down before any code",
-      "Run self-hosted infrastructure and CI with automated testing and backups, and use Claude Code daily for planning, implementation, and code review",
+      "Founded and run a one-person software studio, from scoping and pricing to design, engineering, launch, and support",
+      "Built Fab, a social app for local events, for the web, iPhone, and Android: its product, design system, API, and database, in eight languages",
+      "Built subscriptions across Stripe, Apple, and Google, so a plan bought in one place works everywhere",
+      "Develop connected hardware end to end, from embedded firmware and signal processing to the cloud backend and companion app",
+      "Ship through staging, automated tests, and written decisions, with privacy, accessibility, and cost considered from the start, and direct AI coding agents under the same review",
     ],
     technologies: [
       "Next.js",
