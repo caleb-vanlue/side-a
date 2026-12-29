@@ -1,5 +1,4 @@
-// Each technology's own site, for the chips that link to it. Tags no longer carry a color
-// of their own (docs/adr/0001-the-design-pass.md): every chip is the same neutral pill.
+// Each technology's own site, for the lines of technologies that link to it (TechList).
 export const TECH_URLS = {
   // Frontend Frameworks & Libraries
   "Next.js": "https://nextjs.org",

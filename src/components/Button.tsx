@@ -1,7 +1,7 @@
 import React from "react";
 
 interface ButtonOwnProps {
-  /** primary: the one main action (full lift). soft: everything else (soft lift). */
+  /** primary: the one main action, filled. soft: everything else, an outline. */
   variant?: "primary" | "soft";
   size?: "md" | "sm";
   icon?: React.ReactNode;
@@ -13,7 +13,7 @@ type ButtonProps = ButtonOwnProps &
     | (React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string })
   );
 
-/** A button that presses like Fab's (globals.css, `.sa-btn`). Give it `href` for a link. */
+/** A flat button (globals.css, `.sa-btn`). Give it `href` for a link. */
 export default function Button({
   variant = "primary",
   size = "md",

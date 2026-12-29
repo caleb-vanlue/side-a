@@ -40,7 +40,7 @@ export default function NowSpinningPill({ placement }: NowSpinningPillProps) {
         onClick={stop}
         disabled={!canStop}
         aria-label="Stop the record"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--sa-wash)] text-ink transition-transform duration-200 active:scale-95"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--sa-wash)] text-ink active:bg-line"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <rect x="4" y="4" width="16" height="16" rx="3" />

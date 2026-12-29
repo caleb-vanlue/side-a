@@ -1,5 +1,5 @@
 export { Section } from "./Section";
 export { SectionTitle } from "./SectionTitle";
-export { TechTag } from "./TechTag";
+export { TechList } from "./TechList";
 export { getTechUrl } from "./techColors";
 export { default as PageLoading } from "./PageLoading";

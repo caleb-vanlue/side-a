@@ -114,12 +114,7 @@ export default function TechnicalSkills() {
             </div>
             <ul className="flex flex-col gap-1.5 text-[15px] leading-snug">
               {where.map((line) => (
-                <li key={line} className="flex gap-2.5">
-                  <span className="text-accent" aria-hidden="true">
-                    →
-                  </span>
-                  <span>{line}</span>
-                </li>
+                <li key={line}>{line}</li>
               ))}
             </ul>
           </li>
@@ -127,7 +122,7 @@ export default function TechnicalSkills() {
       </ul>
 
       <div className="mt-9">
-        <h3 className="sa-kicker mb-2 text-ink">Also worked with</h3>
+        <h3 className="mb-3 font-bold">Also worked with</h3>
         <dl>
           {ALSO.map(({ area, list }) => (
             <div

@@ -1,16 +1,16 @@
 import Image from "next/image";
 import FabWordmark from "./FabWordmark";
 import Button from "./Button";
-import { TechTag } from "./shared/TechTag";
+import { TechList } from "./shared/TechList";
 
-// Fab's own colors live in globals.css (`.fab-room`): Fab's night by night, Fab's day by day,
+// Fab's own colors live in globals.css (`.fab-room`): Fab's night in both themes, in cream ink,
 // from the fab repo's packages/tokens and the fifty-thirds site. Change them there first.
 
 const FAB_URL = "https://fabmap.app";
 const FAB_ABOUT_URL = "https://fiftythirds.com/fab";
 
 // Fab sits among the projects in their pattern (the founder, 2026-12-17: "a presentation of myself and my skills"):
-// the name, one line, what it is and my part in it, the main things it does, two actions, tags, and real screens.
+// the name, one line, what it is and my part in it, the main things it does, two actions, real screens, and the skills under it.
 // The four main things, in the order a newcomer cares about, each ticked in Fab's color for it (the fab repo's store
 // listing and lanes.ts; fiftythirds.com/fab says the rest): finding something in lemon, the people in aqua (Fab's
 // color for go together), privacy in lime (Fab's color for safe), and venues in Fab's periwinkle.
@@ -23,13 +23,13 @@ const FEATURES = [
 
 // The skills it shows, ones that carry to any product; where it runs is in the sentence above them.
 // No tech stack: Fab's build stays private.
-const TAGS = [
+const SKILLS = [
   "Cross-platform apps",
-  "System architecture",
-  "Payments and subscriptions",
-  "Design systems",
-  "Localization in eight languages",
-  "Privacy by design",
+  "system architecture",
+  "payments and subscriptions",
+  "design systems",
+  "localization in eight languages",
+  "privacy by design",
 ];
 
 // Fab's ticket icon, for the stub: a ticket with its notches and tear.
@@ -38,29 +38,18 @@ const TICKET =
 
 export default function FabFeature() {
   return (
-    <article className="fab-room group relative overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--sa-line)]">
-      {/* Fab's sun, rising from the card's foot behind the screenshot */}
-      <svg
-        className="pointer-events-none absolute bottom-0 right-0 w-full translate-y-3 transition-transform duration-700 ease-out group-hover:translate-y-0 motion-reduce:transition-none lg:w-[60%]"
-        style={{ opacity: "var(--fab-sun-opacity)" }}
-        viewBox="0 0 1000 500"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {[500, 380, 270, 170].map((r, i) => (
-          <circle key={r} cx={500} cy={500} r={r} fill={`var(--fab-sun-${i + 1})`} />
-        ))}
-      </svg>
-
+    <article>
       {/* Stacked up to lg, so the screens get the card's width; side by side from lg, where they take the text's height */}
-      <div className="relative grid gap-10 p-6 md:pb-0 md:pl-11 md:pr-0 md:pt-11 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="fab-room relative grid gap-10 overflow-hidden rounded-[10px] p-6 shadow-[inset_0_0_0_1px_var(--sa-line)] md:pb-0 md:pl-11 md:pr-0 md:pt-11 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col gap-[18px] md:pr-11 lg:pb-11 lg:pr-0">
           <h3>
             <FabWordmark className="h-14 w-auto" />
             <span className="sr-only">Fab</span>
           </h3>
-          <p className="text-xl font-medium leading-snug">Make friends and go together.</p>
-          <p className="leading-relaxed text-muted">
+          <p className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.025em] sm:text-[34px]">
+            Make friends and go together.
+          </p>
+          <p className="leading-relaxed">
             See what&rsquo;s on near you, who&rsquo;s going, and say hi before you get there.
             It&rsquo;s the first app from my company, Fifty Thirds, on the web, iPhone and Android.
             I lead its product, design and engineering.
@@ -107,16 +96,11 @@ export default function FabFeature() {
               More about Fab
             </Button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {TAGS.map((tag) => (
-              <TechTag key={tag} technology={tag} />
-            ))}
-          </div>
         </div>
 
-        {/* The event page in a browser frame, and the Queue on an iPhone in front of it, in Fab's night or day to
-            match the site. Side by side, the frame fills its column from the wordmark's top to the card's foot (its width
-            alone would leave space above it), and the shot is cropped around the event, which the phone doesn't cover. */}
+        {/* The event page in a browser frame, and the Queue on an iPhone in front of it. Side by side, the
+            frame fills its column from the wordmark's top to the card's foot (its width alone would leave space above
+            it), and the shot is cropped around the event, which the phone doesn't cover. */}
         <div className="relative lg:min-h-[380px]">
           <div className="sa-frame bg-surface md:rounded-b-none md:rounded-r-none lg:absolute lg:inset-0 lg:flex lg:flex-col">
             <div className="flex h-[30px] items-center gap-1.5 px-3 text-xs text-muted" aria-hidden="true">
@@ -131,15 +115,7 @@ export default function FabFeature() {
               width={1440}
               height={900}
               sizes="(min-width: 1024px) 800px, 100vw"
-              className="block h-auto w-full day:hidden lg:min-h-0 lg:flex-1 lg:object-cover lg:object-[40%_top]"
-            />
-            <Image
-              src="/images/fab-event-desktop-day.png"
-              alt="Fab on the web: the drag brunch's page, with its photo, who's going, and the host's page beside it."
-              width={1440}
-              height={900}
-              sizes="(min-width: 1024px) 800px, 100vw"
-              className="hidden h-auto w-full day:block lg:min-h-0 lg:flex-1 lg:object-cover lg:object-[40%_top]"
+              className="block h-auto w-full lg:min-h-0 lg:flex-1 lg:object-cover lg:object-[40%_top]"
             />
           </div>
           {/* An iPhone's frame, sized from its own width (the fifty-thirds site's FabDevice): the shot keeps the phone's
@@ -152,20 +128,13 @@ export default function FabFeature() {
                 width={460}
                 height={1000}
                 sizes="(min-width: 1024px) 170px, 25vw"
-                className="block h-auto w-full rounded-[11.6cqw] day:hidden"
-              />
-              <Image
-                src="/images/fab-queue-iphone-day.png"
-                alt="Fab's Queue on an iPhone: tonight's late-night comedy, with Pass, I'm going and Interested under it."
-                width={460}
-                height={1000}
-                sizes="(min-width: 1024px) 170px, 25vw"
-                className="hidden h-auto w-full rounded-[11.6cqw] day:block"
+                className="block h-auto w-full rounded-[11.6cqw]"
               />
             </div>
           </div>
         </div>
       </div>
+      <TechList items={SKILLS} className="mt-3" />
     </article>
   );
 }
