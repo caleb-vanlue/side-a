@@ -33,3 +33,4 @@ Side A was built before Fab and fiftythirds.com, and it showed: handwriting for 
 ## Amendments
 
 - **2026-12-06, item 10:** the night gradient drops indigo, violet and plum, which read as a stock dark-mode palette. It now moves from the label's blue through deep sea, teal and pine, and back.
+- **2026-12-29:** the tags on Fab's card name skills that carry to any product (cross-platform apps, payments, design systems), not the platforms it runs on, which its sentence says. Fab's tech stack still stays off the card.

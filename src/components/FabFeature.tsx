@@ -21,8 +21,16 @@ const FEATURES = [
   { line: "Posters and Analytics for venues", tick: "var(--sa-accent-text)" },
 ];
 
-// What it shows of my work, at a product level. No tech stack: Fab's build stays private.
-const TAGS = ["Product design", "iPhone and iPad", "Android", "The web", "Eight languages"];
+// The skills it shows, ones that carry to any product; where it runs is in the sentence above them.
+// No tech stack: Fab's build stays private.
+const TAGS = [
+  "Cross-platform apps",
+  "System architecture",
+  "Payments and subscriptions",
+  "Design systems",
+  "Localization in eight languages",
+  "Privacy by design",
+];
 
 // Fab's ticket icon, for the stub: a ticket with its notches and tear.
 const TICKET =
@@ -54,8 +62,8 @@ export default function FabFeature() {
           <p className="text-xl font-medium leading-snug">Make friends and go together.</p>
           <p className="leading-relaxed text-muted">
             See what&rsquo;s on near you, who&rsquo;s going, and say hi before you get there.
-            It&rsquo;s the first app from my company, Fifty Thirds, and I lead its product,
-            design and engineering.
+            It&rsquo;s the first app from my company, Fifty Thirds, on the web, iPhone and Android.
+            I lead its product, design and engineering.
           </p>
           <ul className="grid gap-x-5 gap-y-1.5 text-[15px] leading-snug sm:grid-cols-2 lg:grid-cols-1">
             {FEATURES.map(({ line, tick }) => (
