@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Section } from "./shared/Section";
 import { SectionTitle } from "./shared/SectionTitle";
-import { TechTag } from "./shared/TechTag";
+import { TechList } from "./shared/TechList";
 
 interface Track {
   /** Side and number, like a tracklist: A for work, B for school */
@@ -220,7 +220,7 @@ export default function Experience() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={`${isOpen ? "Hide" : "Show"} details for ${track.place}`}
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-transform duration-200 hover:text-ink active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-ink active:bg-line"
               >
                 <svg
                   width="18"
@@ -247,11 +247,7 @@ export default function Experience() {
                     ))}
                   </ul>
                   {track.technologies && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {track.technologies.map((tech) => (
-                        <TechTag key={tech} technology={tech} />
-                      ))}
-                    </div>
+                    <TechList items={track.technologies} className="mt-3 max-w-[680px]" />
                   )}
                 </div>
               )}

@@ -13,13 +13,11 @@ import {
   NOW_PLAYING_URL,
   thumbUrl,
 } from "../lib/nowPlaying";
-import { TechTag } from "./shared/TechTag";
-import Button from "./Button";
+import { TechList } from "./shared/TechList";
 
 // Now Playing's dashboard palette (now-playing repo, src/app/globals.css)
 const NP = {
   ground: "#0d1117",
-  groundEnd: "#111820",
   surface: "#161b22",
   surfaceHover: "#1f2733",
   line: "#30363d",
@@ -44,7 +42,7 @@ const KIND_EMOJI: Record<EmbedKind, string> = {
 
 const MAX_SESSIONS = 3;
 
-const TAGS = [
+const TECHNOLOGIES = [
   "Next.js",
   "Tailwind CSS",
   "Spotify Web API",
@@ -184,7 +182,7 @@ function SessionRow({
   return (
     <li
       className="flex items-center gap-3 rounded-lg p-2.5"
-      style={{ background: NP.ground }}
+      style={{ background: NP.surface }}
     >
       <Artwork kind={session.kind} thumb={session.thumb} />
       <div className="min-w-0 flex-1">
@@ -263,7 +261,7 @@ function SkeletonRows() {
         <li
           key={i}
           className="flex items-center gap-3 rounded-lg p-2.5 motion-safe:animate-pulse"
-          style={{ background: NP.ground }}
+          style={{ background: NP.surface }}
         >
           <div
             className="h-14 w-14 rounded-md"
@@ -338,7 +336,7 @@ export default function NowPlayingFeature() {
         {recent.length > 0 && (
           <>
             <p
-              className="mb-1 text-[11px] uppercase tracking-wider"
+              className="mb-1 text-[13px]"
               style={{ color: NP.muted }}
             >
               Recently played
@@ -354,100 +352,44 @@ export default function NowPlayingFeature() {
     );
   }
 
+  // Its panel and its words are two rows of the pair's grid, so both projects' names line up (FeaturedProjects.tsx)
   return (
-    <article
-      ref={cardRef}
-      className="np-room group relative overflow-hidden rounded-[10px] p-6 shadow-[inset_0_0_0_1px_var(--sa-edge)] md:p-11"
-      style={{
-        background: `linear-gradient(135deg, ${NP.ground} 0%, ${NP.groundEnd} 100%)`,
-      }}
-    >
-      {/* Plex gold and Jellyfin blue, glowing in from opposite corners */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-60 transition-opacity duration-700 group-hover:opacity-100 motion-reduce:transition-none"
-        aria-hidden="true"
-        style={{
-          background: `radial-gradient(60% 80% at 100% 100%, ${SOURCE_COLORS.jellyfin}26, transparent 70%), radial-gradient(50% 70% at 0% 0%, ${SOURCE_COLORS.plex}1f, transparent 70%)`,
-        }}
-      />
-
-      <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div>
-          {/* The dashboard's header */}
-          {/* Smaller on a phone so the emoji fit beside the name; they wrap as a set if not */}
-          <h3 className="flex flex-wrap items-center gap-x-2">
-            <span className="text-3xl font-bold whitespace-nowrap sm:text-4xl">
-              Now Playing
-            </span>
-            <span className="text-xl whitespace-nowrap sm:text-2xl" aria-hidden="true">
-              🎶 🎬 📺
-            </span>
-          </h3>
-          <div
-            className="mt-1 mb-5 flex items-center gap-2 text-sm"
-            style={{ color: NP.muted }}
-          >
-            <span aria-live="polite">{STATUS_LABELS[status]}</span>
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ background: STATUS_COLORS[status] }}
-              aria-hidden="true"
-            />
-            {message && (
-              <span>
-                {sessions.length} active session
-                {sessions.length !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-
-          <p className="mb-3 text-xl font-medium leading-snug">
-            What&rsquo;s playing on my servers, as it happens.
-          </p>
-          <p className="mb-4 leading-relaxed" style={{ color: NP.muted }}>
-            A real-time dashboard for my self-hosted Plex and Jellyfin servers.
-            One WebSocket per server feeds a shared session hub, which pushes
-            every change to viewers with server-sent events, including the live
-            feed on this card. The dashboard adds history, cast, lyrics, and
-            Spotify for tracks.
-          </p>
-
-          <div className="mb-5 flex flex-wrap gap-3.5">
-            <Button href={NOW_PLAYING_URL} target="_blank" rel="noopener noreferrer">
-              Open the dashboard
-            </Button>
-            <Button
-              href={NOW_PLAYING_GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="soft"
-            >
-              View the source
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {TAGS.map((tag) => (
-              <TechTag key={tag} technology={tag} />
-            ))}
-          </div>
-        </div>
-
-        {/* The live feed in a browser frame */}
-        <div className="sa-frame" style={{ background: NP.surface }}>
-          <div
-            className="flex h-7 items-center gap-1.5 px-3 text-xs"
-            style={{ color: NP.muted }}
+    <article ref={cardRef} className="grid grid-cols-[minmax(0,1fr)] gap-5 md:row-span-2 md:grid-rows-subgrid">
+      {/* The live feed itself, on the dashboard's own ground */}
+      <div className="np-room flex min-h-[300px] flex-col justify-center gap-4 rounded-[10px] p-5 shadow-[inset_0_0_0_1px_var(--sa-line)] sm:p-7">
+        <div className="flex items-center gap-2 text-sm" style={{ color: NP.muted }}>
+          <span aria-live="polite">{STATUS_LABELS[status]}</span>
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ background: STATUS_COLORS[status] }}
             aria-hidden="true"
-          >
-            <i className="h-2 w-2 rounded-full" style={{ background: NP.line }} />
-            <i className="h-2 w-2 rounded-full" style={{ background: NP.line }} />
-            <i className="h-2 w-2 rounded-full" style={{ background: NP.line }} />
-            <span className="ml-3">
-              {NOW_PLAYING_URL.replace(/^https?:\/\//, "")}
+          />
+          {message && (
+            <span>
+              {sessions.length} active session
+              {sessions.length !== 1 ? "s" : ""}
             </span>
-          </div>
-          <div className="min-h-[220px] p-3">{body}</div>
+          )}
+        </div>
+        <div>{body}</div>
+      </div>
+
+      <div>
+        <h3 className="text-[28px] font-extrabold leading-tight tracking-[-0.025em] sm:text-[32px]">
+          Now Playing
+        </h3>
+        <p className="mt-2.5 text-[17px] leading-relaxed">
+          What&rsquo;s playing on my servers, as it happens. One WebSocket per Plex or Jellyfin server
+          feeds a shared hub, which pushes every change to viewers, including the card above.
+        </p>
+        <TechList items={TECHNOLOGIES} className="mt-2" />
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          <a href={NOW_PLAYING_URL} target="_blank" rel="noopener noreferrer" className="sa-quiet">
+            Open the dashboard ↗
+          </a>
+          <a href={NOW_PLAYING_GITHUB_URL} target="_blank" rel="noopener noreferrer" className="sa-quiet">
+            Source ↗
+          </a>
         </div>
       </div>
     </article>

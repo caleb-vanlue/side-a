@@ -111,7 +111,7 @@ export default function Hero() {
 
       {/* A size container, so the name scales to its own column and always fits on one line */}
       <div className="flex min-w-0 flex-col items-center gap-5 text-center [container-type:inline-size] lg:items-start lg:text-left">
-        <span className="sa-kicker">Software engineer in Fort Wayne, Indiana</span>
+        <span className="font-semibold text-muted">Software engineer in Fort Wayne, Indiana</span>
         <h1
           id="hello"
           className="sa-hand whitespace-nowrap text-[clamp(2.5rem,14.5cqi,5.75rem)] leading-none"
@@ -141,7 +141,6 @@ export default function Hero() {
           >
             Email me
           </Button>
-          <span className="hidden h-7 w-px bg-line sm:block" aria-hidden="true" />
           <div className="flex gap-3">
             <a href={CONTACT.GITHUB} target="_blank" rel="noopener noreferrer" className="sa-icon-btn" aria-label="GitHub">
               <FaGithub className="h-5 w-5" aria-hidden="true" />

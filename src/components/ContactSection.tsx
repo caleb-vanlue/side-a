@@ -28,7 +28,7 @@ export default function ContactSection() {
           .
         </p>
       </div>
-      {/* The main action, and GitHub on glass beneath it, the same width */}
+      {/* The main action, and GitHub outlined beneath it, the same width */}
       <div className="flex flex-col gap-4 sm:flex-row lg:w-52 lg:flex-col">
         <Button
           href={`mailto:${CONTACT.EMAIL}`}

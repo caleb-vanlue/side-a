@@ -1,6 +1,7 @@
 # ADR-0004: The refinement: less template, more mine
 
-- Status: **Accepted** (2026-12-06), chosen from the refinement board.
+- Status: **Amended** (2026-12-06), chosen from the refinement board.
+- Later changes: [ADR-0006](0006-flat-and-larger.md) makes the buttons flat, turns the quieter ones into outlines, takes the projects out of their cards, and sets technologies as words (items 2 and 3).
 
 ## Context
 

@@ -1,7 +1,7 @@
 # ADR-0001: The design pass: Side A, in the family
 
 - Status: **Amended** (2026-12-02), chosen from the design pass boards: the system, Home on a laptop and a phone, My Records, the portfolio and the record label.
-- Later changes: [ADR-0003](0003-record-pressings.md) gives the record a pressing per visit and recolors the label to suit it (items 8 and 9, color only). The night gradient's colors changed on 2026-12-06 (item 10; see Amendments). [ADR-0004](0004-the-refinement.md) brings the glass back, makes corners small, and renames the portfolio's sections (items 3, 4, 6 and 11).
+- Later changes: [ADR-0003](0003-record-pressings.md) gives the record a pressing per visit and recolors the label to suit it (items 8 and 9, color only). The night gradient's colors changed on 2026-12-06 (item 10; see Amendments). [ADR-0004](0004-the-refinement.md) brings the glass back, makes corners small, and renames the portfolio's sections (items 3, 4, 6 and 11). [ADR-0006](0006-flat-and-larger.md) makes every button flat.
 
 ## Context
 
