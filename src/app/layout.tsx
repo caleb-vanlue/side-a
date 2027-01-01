@@ -47,6 +47,9 @@ export const viewport: Viewport = {
   themeColor: "#f7f2e4",
 };
 
+// Every page is prerendered: once a day it's made again, so the footer's year turns over without a deploy
+export const revalidate = 86400;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -69,7 +72,7 @@ export default function RootLayout({
       <body className="antialiased">
         <RecordPlayerProvider>
           {children}
-          <Footer />
+          <Footer year={new Date().getFullYear()} />
         </RecordPlayerProvider>
         <Toaster
           position="top-right"
