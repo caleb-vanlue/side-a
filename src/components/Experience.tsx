@@ -88,9 +88,9 @@ const TRACKS: Track[] = [
     dates: "May 2022 to Oct 2024",
     length: "2 yr 6 mo",
     notes: [
-      "Shipped ~15 REST APIs in NestJS and ASP.NET powering Sweetwater's distribution operations (receiving through order fulfillment), plus mobile tools in SwiftUI and Jetpack Compose for associates to take advantage of these services at scale",
-      "Added indexes and query optimizations across logistics relational databases and services to improve efficiency of warehouse operations",
-      "Ran daily code reviews to regularly catch issues before reaching production and to standardize team code quality and knowledge",
+      "Shipped ~15 REST APIs in NestJS and ASP.NET for receiving, inventory, and order fulfillment, plus SwiftUI and Jetpack Compose mobile tools used by hundreds of warehouse associates and team leads",
+      "Added indexes and optimized queries for purchase order lookups, packing information, picking, and order routing to distribution centers across the US",
+      "Ran daily code reviews on a team of ~10 engineers, catching issues before production and standardizing code quality and knowledge",
     ],
     technologies: [
       "NestJS",
